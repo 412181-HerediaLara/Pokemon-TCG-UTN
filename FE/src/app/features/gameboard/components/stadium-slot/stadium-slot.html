@@ -1,0 +1,12 @@
+<div class="gb-stadium-wrapper">
+  <div class="stadium-slot"
+       [attr.data-drop]="isDropActive() ? 'STADIUM' : null">
+    @if (activeStadium(); as s) {
+      <div class="stadium-slot__card">
+        <span class="stadium-slot__name">{{ getCardName(s.staticCardId) }}</span>
+      </div>
+    } @else {
+      <div class="stadium-slot__empty">Stadium</div>
+    }
+  </div>
+</div>

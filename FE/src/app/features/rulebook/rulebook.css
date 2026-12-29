@@ -1,0 +1,16 @@
+:host { display: block; }
+.rulebook-root { padding: 16px; }
+.rulebook-title { font-family: 'Rajdhani',sans-serif; font-size: 18px; font-weight: 700; color: #66FCF1; margin: 0 0 16px; text-transform: uppercase; letter-spacing: 1px; }
+.rulebook-accordion { display: flex; flex-direction: column; gap: 8px; }
+.rulebook-section { background: rgba(31,40,51,0.5); border: 1px solid rgba(197,198,199,0.1); border-radius: 8px; overflow: hidden; cursor: pointer; transition: all 0.2s; }
+.rulebook-section:hover { border-color: rgba(69,162,158,0.3); }
+.rulebook-section:focus-visible { outline: none; box-shadow: 0 0 0 2px #45A29E; }
+.rulebook-section.expanded { border-color: #45A29E; }
+.rulebook-section-header { display: flex; align-items: center; gap: 10px; padding: 12px; }
+.rulebook-section-icon { font-size: 20px; width: 28px; text-align: center; }
+.rulebook-section-title { flex: 1; font-family: 'Rajdhani',sans-serif; font-size: 14px; font-weight: 600; color: #FFF; }
+.rulebook-chevron { font-size: 10px; color: #6B7280; transition: transform 0.2s; }
+.rulebook-section.expanded .rulebook-chevron { color: #66FCF1; }
+.rulebook-section-body { padding: 0 12px 12px; border-top: 1px solid rgba(197,198,199,0.08); padding-top: 10px; margin-top: 2px; }
+.rulebook-section-body p { margin: 0; font-size: 13px; line-height: 1.6; color: #C5C6C7; }
+.rulebook-empty { display: flex; align-items: center; justify-content: center; height: 200px; color: #6B7280; font-size: 14px; }

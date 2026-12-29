@@ -1,0 +1,47 @@
+.action-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ap-btn {
+  padding: 6px 10px;
+  border: 1px solid #555;
+  border-radius: 4px;
+  background: #2a2a2a;
+  color: #eee;
+  cursor: pointer;
+  font-size: 0.82rem;
+  text-align: left;
+  transition: background 0.15s;
+}
+
+.ap-btn:hover:not(:disabled) {
+  background: #3a3a3a;
+}
+
+.ap-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ap-attack {
+  background: #4a1a1a;
+  border-color: #c0392b;
+  color: #ff6b6b;
+}
+
+.ap-attack:hover:not(:disabled) {
+  background: #5a2a2a;
+}
+
+.ap-end {
+  background: #1a3a1a;
+  border-color: #27ae60;
+  color: #6bff6b;
+  margin-top: 4px;
+}
+
+.ap-end:hover:not(:disabled) {
+  background: #2a4a2a;
+}

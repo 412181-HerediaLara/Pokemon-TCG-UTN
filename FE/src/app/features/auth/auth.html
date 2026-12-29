@@ -1,0 +1,59 @@
+<div class="auth-embedded">
+  <h2 class="auth-title" id="auth-title">{{ startTab() === 'login' ? ('auth.signIn' | translate) : ('auth.createAccount' | translate) }}</h2>
+
+  <form class="auth-form" (ngSubmit)="submit()" novalidate aria-labelledby="auth-title">
+    <div class="auth-field">
+      <label for="auth-username" class="sr-only">{{ 'auth.username' | translate }}</label>
+      <input class="auth-input" type="text" id="auth-username"
+             [ngModel]="username()" (ngModelChange)="username.set($event)"
+             name="username" [placeholder]="'auth.username' | translate" autocomplete="username"
+             aria-required="true" [attr.aria-invalid]="message()?.type === 'error'" />
+    </div>
+
+    @if (startTab() === 'register') {
+      <div class="auth-field">
+        <label for="auth-email" class="sr-only">{{ 'auth.email' | translate }}</label>
+        <input class="auth-input" type="email" id="auth-email"
+               [ngModel]="email()" (ngModelChange)="email.set($event)"
+               name="email" [placeholder]="'auth.email' | translate" autocomplete="email"
+               aria-required="true" [attr.aria-invalid]="message()?.type === 'error'" />
+      </div>
+    }
+
+    <div class="auth-field">
+      <label for="auth-password" class="sr-only">{{ 'auth.password' | translate }}</label>
+      <input class="auth-input" type="password" id="auth-password"
+             [ngModel]="password()" (ngModelChange)="password.set($event)"
+             name="password" [placeholder]="'auth.password' | translate" autocomplete="current-password"
+             aria-required="true" [attr.aria-invalid]="message()?.type === 'error'" />
+    </div>
+
+    @if (startTab() === 'register') {
+      <div class="auth-field">
+        <label for="auth-confirm" class="sr-only">{{ 'auth.confirmPassword' | translate }}</label>
+        <input class="auth-input" type="password" id="auth-confirm"
+               [ngModel]="confirmPassword()" (ngModelChange)="confirmPassword.set($event)"
+               name="confirm" [placeholder]="'auth.confirmPassword' | translate"
+               aria-required="true" [attr.aria-invalid]="message()?.type === 'error'" />
+      </div>
+      <div class="auth-password-hints" role="list" [attr.aria-label]="'auth.passwordRequirements' | translate">
+        @for (rule of passwordErrors(); track rule) {
+          <div class="auth-password-hint auth-password-hint--invalid" role="listitem">&#10007; {{ rule }}</div>
+        }
+        @if (passwordErrors().length === 0 && password().length > 0) {
+          <div class="auth-password-hint auth-password-hint--valid" role="listitem">&#10003; {{ 'auth.allRequirementsMet' | translate }}</div>
+        }
+      </div>
+    }
+
+    @if (message(); as msg) {
+      <div class="auth-message" [class.success]="msg.type === 'success'" [class.error]="msg.type === 'error'" role="alert">
+        {{ msg.text }}
+      </div>
+    }
+
+    <button class="auth-btn" type="submit" (click)="submit()" [disabled]="loading() || success()" [attr.aria-busy]="loading()">
+      {{ loading() ? ('auth.loading' | translate) : (startTab() === 'login' ? ('auth.signIn' | translate) : ('auth.register' | translate)) }}
+    </button>
+  </form>
+</div>

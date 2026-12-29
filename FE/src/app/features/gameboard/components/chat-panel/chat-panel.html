@@ -1,0 +1,28 @@
+<div class="cp-root" [class.cp-collapsed]="collapsed()">
+  <button class="cp-toggle" (click)="toggle()" [attr.aria-expanded]="!collapsed()">
+    <span class="cp-toggle-icon">{{ collapsed() ? '&#9654;' : '&#9660;' }}</span>
+    <span class="cp-toggle-text">Chat</span>
+  </button>
+  @if (!collapsed()) {
+    <div class="cp-messages">
+      @for (msg of messages(); track $index) {
+        <div class="cp-msg" [class.cp-msg--self]="isSelf(msg)">
+          <span class="cp-msg-text">{{ msg.message }}</span>
+          <span class="cp-msg-time">{{ msg.timestamp | date:'HH:mm' }}</span>
+        </div>
+      } @empty {
+        <div class="cp-empty">No messages yet</div>
+      }
+    </div>
+    <div class="cp-input-row">
+      <input
+        class="cp-input"
+        [value]="inputText()"
+        (input)="inputText.set(($any($event.target)).value)"
+        (keydown.enter)="send()"
+        placeholder="Type a message..."
+        [disabled]="!connected()" />
+      <button class="cp-send" (click)="send()" [disabled]="!inputText().trim() || !connected()">Send</button>
+    </div>
+  }
+</div>

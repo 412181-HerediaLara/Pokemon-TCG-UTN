@@ -1,0 +1,468 @@
+<div class="row">
+  <!-- Language Modal -->
+  @if (showLanguageModal()) {
+    <div class="popup flex-center" (click)="closeLanguageModal()">
+      <div class="box" (click)="$event.stopPropagation()">
+        <div class="box-header">
+          <div class="flex-center">
+            <h2>{{ 'pokedex.languageTitle' | translate }}</h2>
+          </div>
+          <div class="flex-center">
+            <img src="https://raw.githubusercontent.com/geoffroy-luchez/Pokedex-CSS/main/images/svg/x.svg" [alt]="'pokedex.closeAlt' | translate" (click)="closeLanguageModal()">
+          </div>
+        </div>
+        <div class="box-content">
+          @for (lang of languages; track lang.code) {
+            <div class="language-item" (click)="selectLanguage(lang.code)">
+              <span class="lang-flag">{{ lang.flag }}</span>
+              <span class="lang-name">{{ lang.name }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- 3D Scene -->
+  <div class="scene" [style.zoom]="zoom() + '%'">
+      <div class="pokedex"
+          [class.open]="pokedexOpen()"
+          [class.powered]="isPowered()"
+          [class.open-left]="cameraAngle() === 'left'"
+          [class.open-right]="cameraAngle() === 'right'"
+          (click)="!pokedexOpen() && onPokedexBodyClick()"
+          tabindex="0"
+          role="button"
+          [attr.aria-label]="pokedexOpen() ? ('pokedex.closePokedex' | translate) : ('pokedex.openPokedex' | translate)">
+
+      <!-- ─── Main body front face ─── -->
+      <div class="main-body__face main-body__face--front">
+        <div class="bevel">
+          <div class="inner-bevel">
+            <div class="container">
+              <div class="flex-row">
+                <div class="led-rouge" [class.powered]="ledRed()"></div>
+                <div class="led-bleue" [class.powered]="ledBlue()"></div>
+              </div>
+              <!-- GREEN SCREEN -->
+              <div class="green-screen flex-center">
+                @if (isPowered()) {
+                  @if (focusPanel() === 'menu') {
+                    <span>{{ 'pokedex.menuLabel' | translate }}</span>
+                  } @else {
+                    <span>{{ 'pokedex.viewLabel' | translate }}</span>
+                  }
+                } @else {
+                  <span>{{ 'pokedex.offLabel' | translate }}</span>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="main-body__face main-body__face--back"></div>
+      <div class="main-body__face main-body__face--right"></div>
+      <div class="main-body__face main-body__face--left"></div>
+      <div class="main-body__face main-body__face--top"></div>
+      <div class="main-body__face main-body__face--bottom"></div>
+
+      <!-- ─── White screen bezel ─── -->
+      <div class="white-bezel__face white-bezel__face--front">
+        <div class="flex-col">
+          <div class="flex-row flex-center">
+            <div class="led-rouge"></div>
+            <div class="led-rouge"></div>
+          </div>
+          <!-- MAIN SCREEN -->
+          <div class="main-screen ecran">
+            @if (isBooting()) {
+              <div>
+                <p>{{ 'pokedex.tcgPokedex' | translate }}</p>
+                <div class="loading-bar"><div></div></div>
+                <p>{{ 'pokedex.startingUp' | translate }}</p>
+              </div>
+            } @else if (isShuttingDown()) {
+              <div>
+                <p>{{ 'pokedex.shuttingDown' | translate }}</p>
+              </div>
+            } @else if (isPowered()) {
+              <!-- Menu -->
+              <div>
+                <div class='flex-center main-menu__titre'>
+                  <p>{{ 'pokedex.sections' | translate }}</p>
+                </div>
+                <div class="main-menu__container" #menuContainer>
+                  @for (item of visibleItems(); track item.id; let i = $index) {
+                    <div class="main-menu__row flex-left"
+                         [class.active]="selectedIndex() === i && focusPanel() === 'menu'"
+                         [class.disabled]="!item.enabled"
+                         (click)="selectItem(i)"
+                         tabindex="0"
+                         role="menuitem"
+                         [attr.aria-current]="selectedIndex() === i ? 'true' : null">
+                      <div>
+                        @if (focusPanel() === 'menu' && selectedIndex() === i) {
+                          <span style="margin-right:4px">▶</span>
+                        }
+                        {{ item.label | translate }}
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            } @else {
+              <div class="flex-center" style="height:100%">
+                <p style="color:#666">{{ 'pokedex.powerOff' | translate }}</p>
+              </div>
+            }
+          </div>
+          <div class="container flex-row">
+            <div class="led-red"></div>
+            <div class="rows">
+              <div class="row"></div>
+              <div class="row"></div>
+              <div class="row"></div>
+              <div class="row"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="white-bezel__face white-bezel__face--top"></div>
+      <div class="white-bezel__face white-bezel__face--bottom"></div>
+      <div class="white-bezel__face white-bezel__face--left"></div>
+      <div class="white-bezel__face white-bezel__face--right"></div>
+      <div class="white-bezel__face white-bezel__face--bottom-right"></div>
+
+      <!-- ─── Joystick ─── -->
+      <div class="joystick group-3d"
+           [class.joystick-angle-top]="joystickDirection() === 'top'"
+           [class.joystick-angle-bottom]="joystickDirection() === 'bottom'"
+           [class.joystick-angle-left]="joystickDirection() === 'left'"
+           [class.joystick-angle-right]="joystickDirection() === 'right'">
+        <div class="joystick__face joystick__face--front">
+          <div class="joystick-clickable joystick-clickable--top"    (mousedown)="handleJoystick('top')"    (mouseup)="onJoystickRelease()" (mouseleave)="onJoystickRelease()"><div></div></div>
+          <div class="joystick-clickable joystick-clickable--bottom" (mousedown)="handleJoystick('bottom')" (mouseup)="onJoystickRelease()" (mouseleave)="onJoystickRelease()"><div></div></div>
+          <div class="joystick-clickable joystick-clickable--left"   (mousedown)="handleJoystick('left')"   (mouseup)="onJoystickRelease()" (mouseleave)="onJoystickRelease()"><div></div></div>
+          <div class="joystick-clickable joystick-clickable--right"  (mousedown)="handleJoystick('right')"  (mouseup)="onJoystickRelease()" (mouseleave)="onJoystickRelease()"><div></div></div>
+        </div>
+        <div class="joystick__face joystick__face--top"></div>
+        <div class="joystick__face joystick__face--bottom"></div>
+        <div class="joystick__face joystick__face--left"></div>
+        <div class="joystick__face joystick__face--right"></div>
+        <div class="joystick__face joystick__face--top-bord"></div>
+        <div class="joystick__face joystick__face--bottom-bord"></div>
+        <div class="joystick__face joystick__face--left-bord"></div>
+        <div class="joystick__face joystick__face--right-bord"></div>
+      </div>
+
+      <!-- ─── Top casing ─── -->
+      <div class="top-casing__face top-casing__face--front">
+        <div class="flex-row">
+          <div class="gris"></div>
+          <div class="jaune"></div>
+          <div class="rouge"></div>
+          <div class="vert"></div>
+        </div>
+      </div>
+      <div class="top-casing__face top-casing__face--left"></div>
+      <div class="top-casing__face top-casing__face--right"></div>
+      <div class="top-casing__face top-casing__face--back"></div>
+      <div class="top-casing__face top-casing__face--bottom-right"></div>
+      <div class="top-casing__face top-casing__face--bottom-center"></div>
+      <div class="top-casing__face top-casing__face--bottom-left"></div>
+
+      <!-- ─── Blue lamp ─── -->
+      <div class="blue-lamp__face blue-lamp__face--front"></div>
+      <div class="blue-lamp__face blue-lamp__face--top"></div>
+      <div class="blue-lamp__face blue-lamp__face--bottom"></div>
+      <div class="blue-lamp__face blue-lamp__face--left"></div>
+      <div class="blue-lamp__face blue-lamp__face--right"></div>
+      <div class="blue-lamp__face blue-lamp__face--bottom-left"></div>
+      <div class="blue-lamp__face blue-lamp__face--bottom-right"></div>
+      <div class="blue-lamp__face blue-lamp__face--top-left"></div>
+      <div class="blue-lamp__face blue-lamp__face--top-right"></div>
+
+      <!-- ─── Black button (enter/select) ─── -->
+      <div class="btn-black group-3d">
+        <div class="group-3d"
+             (mousedown)="$any($event.currentTarget).classList.add('btn-pressed')"
+             (mouseup)="$any($event.currentTarget).classList.remove('btn-pressed')"
+             (mouseleave)="$any($event.currentTarget).classList.remove('btn-pressed')">
+          <div class="btn-black__face btn-black__face--front" (click)="selectItem(selectedIndex()); $event.stopPropagation()"><div></div></div>
+          <div class="btn-black__face btn-black__face--left"></div>
+          <div class="btn-black__face btn-black__face--right"></div>
+          <div class="btn-black__face btn-black__face--top"></div>
+          <div class="btn-black__face btn-black__face--top-left"></div>
+          <div class="btn-black__face btn-black__face--top-right"></div>
+          <div class="btn-black__face btn-black__face--bottom"></div>
+          <div class="btn-black__face btn-black__face--bottom-left"></div>
+          <div class="btn-black__face btn-black__face--bottom-right"></div>
+        </div>
+      </div>
+
+      <!-- ─── Lid (mobile part) ─── -->
+      <div class="mobile-lid group-3d">
+        <!-- Hinge -->
+        <div class='hinge__face hinge__face--top'></div>
+        <div class='hinge__face hinge__face--bottom'></div>
+        <div class="hinge__face hinge__face--front"></div>
+        <div class="hinge__face hinge__face--front-right"></div>
+        <div class="hinge__face hinge__face--front-left"></div>
+        <div class="hinge__face hinge__face--left"></div>
+        <div class="hinge__face hinge__face--right"></div>
+        <div class="hinge__face hinge__face--back"></div>
+        <div class="hinge__face hinge__face--back-right"></div>
+        <div class="hinge__face hinge__face--back-left"></div>
+
+        <!-- Lid front (exterior) -->
+        <div class='secondary-lid__face secondary-lid__face--front' (click)="pokedexOpen() ? null : null">
+          <div class="triangle"></div>
+          <div class="flex-center flex-col">
+            <div class="bevel"></div>
+          </div>
+        </div>
+
+        <!-- Lid back (interior) -->
+        <div class='secondary-lid__face secondary-lid__face--back'>
+          <div class="bevel">
+            <div class="inner-bevel flex-col">
+              <div class="container flex-col">
+                <div class="flex-row">
+                  <div class="black-thing"></div>
+                  <div class="black-thing"></div>
+                </div>
+                <div class="led-yellow"></div>
+              </div>
+              <!-- SECONDARY SCREEN -->
+              <div class="ecran secondary-screen" role="region" [attr.aria-label]="'pokedex.contentArea' | translate" tabindex="-1" (click)="onContentPanelClick()">
+                @if (isBooting()) {
+                  <p class='progress-lines'>
+                    {{ 'booting.version' | translate }}<br><br>
+                    {{ 'booting.memory' | translate }}<br>
+                    {{ 'booting.cpu' | translate }}<br>
+                  </p>
+                } @else if (isShuttingDown()) {
+                  <div class="flex-center">
+                    <p>{{ 'pokedex.shuttingDown' | translate }}</p>
+                  </div>
+                } @else if (isPowered()) {
+                  @if (currentSection() === 'welcome') {
+                    <div class="secondary-screen__touches">
+                      <p>{{ 'pokedex.selectSection' | translate }}</p>
+                    </div>
+                  } @else if (currentSection() === 'profile') {
+                    <app-profile />
+                  } @else if (currentSection() === 'friends') {
+                    <app-friend-list />
+                  } @else if (currentSection() === 'logout') {
+                    <div class="secondary-screen__touches" style="text-align:center">
+                      <p style="font-size:11px;color:#ddd;margin-bottom:12px">{{ 'logout.confirm' | translate }}</p>
+                      <div style="display:flex;gap:12px;justify-content:center">
+                        <button (click)="confirmLogout()"
+                                style="font-size:9px;padding:6px 16px;border:1px solid #c44;color:#c44;
+                                       background:transparent;border-radius:4px;cursor:pointer">{{ 'logout.yes' | translate }}</button>
+                        <button (click)="cancelLogout()"
+                                style="font-size:9px;padding:6px 16px;border:1px solid #666;color:#aaa;
+                                       background:transparent;border-radius:4px;cursor:pointer">{{ 'logout.cancel' | translate }}</button>
+                      </div>
+                    </div>
+                  } @else if (currentSection() === 'lobbies') {
+                    <app-lobby />
+                  } @else if (currentSection() === 'match-history') {
+                    <app-match-history />
+                  } @else if (currentSection() === 'login') {
+                    <app-auth />
+                  } @else if (currentSection() === 'register') {
+                    <app-auth startTab="register" />
+                  } @else if (currentSection() === 'match-result') {
+                    <app-match-result />
+                  } @else if (currentSection() === 'deck-selection') {
+                    <app-deck-selection [data]="screenContent().data" />
+                  } @else if (currentSection() === 'game-waiting') {
+                    <div class="secondary-screen__touches" style="text-align:center">
+                      <p style="font-size:11px;color:#9f7;margin-bottom:6px">{{ 'waiting.gameCreated' | translate }}</p>
+                      @if (waitingMatchCode()) {
+                        <p style="font-size:14px;color:#66FCF1;font-weight:bold;margin-bottom:4px;letter-spacing:2px">{{ waitingMatchCode() }}</p>
+                        <p style="font-size:7px;color:#666;margin-bottom:8px">Share this code</p>
+                      }
+                      @if (!waitingDeckConfirmed()) {
+                        <p style="font-size:9px;color:#aaa;margin-bottom:6px">Select your deck:</p>
+                        <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:8px;max-height:80px;overflow-y:auto">
+                          @for (deck of waitingDecks(); track deck.id) {
+                            <div style="font-size:8px;padding:3px 6px;border:1px solid #444;border-radius:3px;cursor:pointer"
+                                 [style.borderColor]="waitingSelectedDeckId() === deck.id ? '#66FCF1' : '#444'"
+                                 [style.color]="waitingSelectedDeckId() === deck.id ? '#66FCF1' : '#aaa'"
+                                 (click)="selectWaitingDeck(deck.id)">
+                              {{ deck.name }} ({{ deck.staticCardIds?.length || 0 }})
+                            </div>
+                          } @empty {
+                            <p style="font-size:8px;color:#666">No decks found. Create one first.</p>
+                          }
+                        </div>
+                        <button (click)="confirmWaitingDeck()"
+                                [disabled]="!waitingSelectedDeckId()"
+                                style="font-size:9px;padding:4px 12px;border:1px solid #66FCF1;color:#66FCF1;
+                                       background:transparent;border-radius:4px;cursor:pointer;margin-bottom:6px">
+                          Confirm Deck
+                        </button>
+                      } @else {
+                        <p style="font-size:9px;color:#9f7;margin-bottom:6px">Deck confirmed! Waiting for opponent...</p>
+                      }
+                      <p style="font-size:9px;color:#aaa;margin-bottom:4px">{{ 'waiting.waitingOpponent' | translate }}</p>
+                      <button (click)="cancelWaitingGame()"
+                              style="font-size:9px;padding:4px 10px;border:1px solid #c44;color:#c44;
+                                     background:transparent;border-radius:4px;cursor:pointer">
+                        {{ 'waiting.cancel' | translate }}
+                      </button>
+                    </div>
+                  } @else {
+                    <div class="flex-center" style="height:100%">
+                      <p style="color:#666">{{ 'pokedex.unknownSection' | translate }}</p>
+                    </div>
+                  }
+                } @else {
+                  <div class="flex-center">
+                    <p style="color:#666">{{ 'pokedex.powerOff' | translate }}</p>
+                  </div>
+                }
+              </div>
+              <div class="mobile-physical-controls" [attr.aria-label]="'pokedex.mobileControls' | translate">
+                <button class="mobile-menu-btn"
+                        (mousedown)="selectItem(selectedIndex()); $any($event.currentTarget).classList.add('pressed')"
+                        (mouseup)="$any($event.currentTarget).classList.remove('pressed')"
+                        (mouseleave)="$any($event.currentTarget).classList.remove('pressed')">
+                  {{ 'pokedex.menuLabel' | translate }}
+                </button>
+
+                <div class="mobile-dpad" [attr.aria-label]="'pokedex.dpad' | translate">
+                  <button class="mobile-dpad__btn mobile-dpad__btn--up"
+                          (mousedown)="handleJoystick('top')"
+                          (mouseup)="onJoystickRelease()"
+                          (mouseleave)="onJoystickRelease()"
+                          [attr.aria-label]="'pokedex.up' | translate">
+                    ▲
+                  </button>
+                  <button class="mobile-dpad__btn mobile-dpad__btn--left"
+                          (mousedown)="handleJoystick('left')"
+                          (mouseup)="onJoystickRelease()"
+                          (mouseleave)="onJoystickRelease()"
+                          [attr.aria-label]="'pokedex.left' | translate">
+                    ◀
+                  </button>
+                  <button class="mobile-dpad__center" aria-hidden="true"></button>
+                  <button class="mobile-dpad__btn mobile-dpad__btn--right"
+                          (mousedown)="handleJoystick('right')"
+                          (mouseup)="onJoystickRelease()"
+                          (mouseleave)="onJoystickRelease()"
+                          [attr.aria-label]="'pokedex.right' | translate">
+                    ▶
+                  </button>
+                  <button class="mobile-dpad__btn mobile-dpad__btn--down"
+                          (mousedown)="handleJoystick('bottom')"
+                          (mouseup)="onJoystickRelease()"
+                          (mouseleave)="onJoystickRelease()"
+                          [attr.aria-label]="'pokedex.down' | translate">
+                    ▼
+                  </button>
+                </div>
+              </div>
+              <!-- ─── Button row ─── -->
+              <div class="blue-button-row">
+                <button class="btn-square btn-blue"
+                        (mousedown)="playButtonSound(); rotateCamera('left'); $any($event.currentTarget).classList.add('pressed')"
+                        (mouseup)="$any($event.currentTarget).classList.remove('pressed')"
+                        (mouseleave)="$any($event.currentTarget).classList.remove('pressed')">
+                  <img src="https://raw.githubusercontent.com/geoffroy-luchez/Pokedex-CSS/main/images/svg/rotate-ccw.svg" [alt]="'pokedex.rotateLeft' | translate">
+                </button>
+                <button class="btn-square btn-blue"
+                        (mousedown)="playButtonSound(); rotateCamera('center'); $any($event.currentTarget).classList.add('pressed')"
+                        (mouseup)="$any($event.currentTarget).classList.remove('pressed')"
+                        (mouseleave)="$any($event.currentTarget).classList.remove('pressed')">
+                  <img src="https://raw.githubusercontent.com/geoffroy-luchez/Pokedex-CSS/main/images/svg/minus.svg" [alt]="'pokedex.center' | translate">
+                </button>
+                <button class="btn-square btn-blue"
+                        (mousedown)="playButtonSound(); rotateCamera('right'); $any($event.currentTarget).classList.add('pressed')"
+                        (mouseup)="$any($event.currentTarget).classList.remove('pressed')"
+                        (mouseleave)="$any($event.currentTarget).classList.remove('pressed')">
+                  <img src="https://raw.githubusercontent.com/geoffroy-luchez/Pokedex-CSS/main/images/svg/rotate-cw.svg" [alt]="'pokedex.rotateRight' | translate">
+                </button>
+                <button class="btn-square btn-blue"
+                        (click)="toggleCloseWithBlackButton(); $event.stopPropagation()"
+                        (mousedown)="playButtonSound(); $any($event.currentTarget).classList.add('pressed')"
+                        (mouseup)="$any($event.currentTarget).classList.remove('pressed')"
+                        (mouseleave)="$any($event.currentTarget).classList.remove('pressed')">
+                  <img src="https://raw.githubusercontent.com/geoffroy-luchez/Pokedex-CSS/main/images/svg/lock.svg" [alt]="'pokedex.close' | translate">
+                </button>
+                <button class="btn-square btn-blue"
+                        (mousedown)="playButtonSound(); powerPress(); $any($event.currentTarget).classList.add('pressed')"
+                        (mouseup)="$any($event.currentTarget).classList.remove('pressed')"
+                        (mouseleave)="$any($event.currentTarget).classList.remove('pressed')">
+                  <img src="https://raw.githubusercontent.com/geoffroy-luchez/Pokedex-CSS/main/images/svg/power.svg" [alt]="'pokedex.power' | translate">
+                </button>
+                <button class="btn-square btn-blue"
+                        (mousedown)="playButtonSound(); zoomOut(); $any($event.currentTarget).classList.add('pressed')"
+                        (mouseup)="$any($event.currentTarget).classList.remove('pressed')"
+                        (mouseleave)="$any($event.currentTarget).classList.remove('pressed')">
+                  <span style="color:white;font-weight:bold;font-size:1.2rem">−</span>
+                </button>
+                <button class="btn-square btn-blue"
+                        (mousedown)="playButtonSound(); resetZoom(); $any($event.currentTarget).classList.add('pressed')"
+                        (mouseup)="$any($event.currentTarget).classList.remove('pressed')"
+                        (mouseleave)="$any($event.currentTarget).classList.remove('pressed')">
+                  <span style="color:white;font-weight:bold;font-size:0.8rem">100%</span>
+                </button>
+                <button class="btn-square btn-blue"
+                        (mousedown)="playButtonSound(); zoomIn(); $any($event.currentTarget).classList.add('pressed')"
+                        (mouseup)="$any($event.currentTarget).classList.remove('pressed')"
+                        (mouseleave)="$any($event.currentTarget).classList.remove('pressed')">
+                  <span style="color:white;font-weight:bold;font-size:1.2rem">+</span>
+                </button>
+                <button class="btn-square btn-blue"
+                        (mousedown)="playButtonSound(); openLanguage(); $any($event.currentTarget).classList.add('pressed')"
+                        (mouseup)="$any($event.currentTarget).classList.remove('pressed')"
+                        (mouseleave)="$any($event.currentTarget).classList.remove('pressed')">
+                  <span style="color:white;font-weight:bold;font-size:0.9rem">A</span>
+                </button>
+                <button class="btn-square btn-blue"
+                        (mousedown)="toggleAudio(); $any($event.currentTarget).classList.add('pressed')"
+                        (mouseup)="$any($event.currentTarget).classList.remove('pressed')"
+                        (mouseleave)="$any($event.currentTarget).classList.remove('pressed')">
+                  @if (isBgmPlaying()) {
+                    <img src="https://raw.githubusercontent.com/geoffroy-luchez/Pokedex-CSS/main/images/svg/volume.svg" [alt]="'pokedex.musicOn' | translate">
+                  } @else {
+                    <img src="https://raw.githubusercontent.com/geoffroy-luchez/Pokedex-CSS/main/images/svg/volume.svg" [alt]="'pokedex.musicOff' | translate" style="opacity:0.3">
+                  }
+                </button>
+                <button class="btn-square btn-white"
+                        (mousedown)="playButtonSound(); goBackFromSection(); $any($event.currentTarget).classList.add('pressed')"
+                        (mouseup)="$any($event.currentTarget).classList.remove('pressed')"
+                        (mouseleave)="$any($event.currentTarget).classList.remove('pressed')">
+                  <img src="https://raw.githubusercontent.com/geoffroy-luchez/Pokedex-CSS/main/images/svg/return.svg" [alt]="'pokedex.return' | translate" height="20px">
+                </button>
+                <button class="btn-square btn-white"
+                        (mousedown)="playButtonSound(); selectItem(selectedIndex()); $any($event.currentTarget).classList.add('pressed')"
+                        (mouseup)="$any($event.currentTarget).classList.remove('pressed')"
+                        (mouseleave)="$any($event.currentTarget).classList.remove('pressed')">
+                  <img src="https://raw.githubusercontent.com/geoffroy-luchez/Pokedex-CSS/main/images/svg/check.svg" [alt]="'pokedex.ok' | translate" height="20px">
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class='secondary-lid__face secondary-lid__face--right'></div>
+        <div class='secondary-lid__face secondary-lid__face--left'></div>
+        <div class='secondary-lid__face secondary-lid__face--bottom'></div>
+        <div class='secondary-lid__face secondary-lid__face--top-left'></div>
+        <div class='secondary-lid__face secondary-lid__face--top-center'></div>
+        <div class='secondary-lid__face secondary-lid__face--top-right'></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transition Overlay -->
+  <div class="transition-overlay" [class.active]="isTransitioning()">
+    <div class="transition-bg"></div>
+    <app-pokeball-loader mode="overlay" [loading]="isTransitioning()" />
+  </div>
+</div>

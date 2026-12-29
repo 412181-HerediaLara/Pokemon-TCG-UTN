@@ -1,0 +1,186 @@
+.ti-root {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  width: 100%;
+  height: 44px;
+  background: #1a1a2e;
+  border-bottom: 1px solid #2a2a4a;
+  color: #C5C6C7;
+  font-family: 'Rajdhani', sans-serif;
+  transition: background-color 0.2s, box-shadow 0.2s;
+  box-sizing: border-box;
+}
+
+.ti-avatar {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  background: rgba(198, 40, 40, 0.25);
+  border: 1.5px solid rgba(198, 40, 40, 0.5);
+  color: #ffb4b4;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.ti-avatar--mine {
+  background: rgba(102, 252, 241, 0.15);
+  border-color: rgba(102, 252, 241, 0.5);
+  color: #66FCF1;
+}
+
+.ti-center {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  flex: 1;
+  min-width: 0;
+}
+
+.ti-status {
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.ti-phase {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.6;
+  line-height: 1.1;
+}
+
+.ti-turn-number {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: rgba(197, 198, 199, 0.5);
+  letter-spacing: 0.08em;
+  flex-shrink: 0;
+}
+
+.ti-timer-container {
+  margin-left: auto;
+  padding-right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  width: 48px;
+  height: 48px;
+}
+
+.ti-timer-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ti-timer-bg {
+  fill: none;
+  stroke: #2a2a4a;
+  stroke-width: 3;
+}
+
+.ti-timer-progress {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.5s ease, stroke 0.5s ease;
+}
+
+.ti-timer-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #C5C6C7;
+}
+
+.ti-timer-ok {
+  stroke: #4CAF50;
+}
+
+.ti-timer-warn {
+  stroke: #FFC107;
+}
+
+.ti-timer-danger {
+  stroke: #FF6B6B;
+}
+
+.ti-urgent .ti-timer-progress {
+  animation: ti-pulse-stroke 0.8s ease-in-out infinite;
+}
+
+.ti-urgent .ti-timer-text {
+  color: #FF6B6B;
+  animation: ti-pulse-text 0.8s ease-in-out infinite;
+}
+
+@keyframes ti-pulse-stroke {
+  0%, 100% {
+    stroke-width: 3;
+    opacity: 1;
+  }
+  50% {
+    stroke-width: 5;
+    opacity: 0.6;
+  }
+}
+
+@keyframes ti-pulse-text {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.2);
+    opacity: 0.7;
+  }
+}
+
+.ti-my-turn {
+  background: #0f1f1f;
+  border-bottom-color: #66FCF1;
+  box-shadow: 0 2px 12px rgba(102, 252, 241, 0.15);
+  animation: ti-pulse 2s ease-in-out infinite;
+}
+
+.ti-my-turn .ti-status {
+  color: #66FCF1;
+}
+
+@keyframes ti-pulse {
+  0%, 100% {
+    box-shadow: 0 2px 12px rgba(102, 252, 241, 0.15);
+  }
+  50% {
+    box-shadow: 0 2px 20px rgba(102, 252, 241, 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ti-root,
+  .ti-timer-progress,
+  .ti-timer-text,
+  .ti-urgent .ti-timer-progress,
+  .ti-urgent .ti-timer-text {
+    animation: none !important;
+    transition: none !important;
+  }
+}

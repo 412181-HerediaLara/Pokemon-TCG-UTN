@@ -1,0 +1,93 @@
+<div class="of-root">
+  <header class="of-header">
+    <div class="of-header__copy">
+      <p class="of-kicker">Opponent field</p>
+      <h2 class="of-title">Top board state</h2>
+    </div>
+  </header>
+
+  <section class="of-active-zone" [attr.data-drop]="isMyTurn() ? 'OPPONENT_ACTIVE' : null">
+    @if (activePokemon(); as active) {
+      <article
+        class="of-card of-card--active"
+        [class.status-asleep]="getStatusClass(active) === 'status-asleep'"
+        [class.status-confused]="getStatusClass(active) === 'status-confused'"
+        [class.status-paralyzed]="getStatusClass(active) === 'status-paralyzed'"
+        [class.status-burned]="hasStatus(active, CardState.BURNED)"
+        [class.status-poisoned]="hasStatus(active, CardState.POISONED)"
+        (mouseenter)="onCardHover(active.staticCardId, $event)"
+        (mouseleave)="onCardLeave()"
+        (mousemove)="onCardMove($event)">
+        <div class="of-card__topline">
+          <span class="of-card__name">{{ getCardName(active.staticCardId) }}</span>
+          <span class="of-card__hp">{{ getCurrentHp(active) }} / {{ getMaxHp(active.staticCardId) }} HP</span>
+        </div>
+
+        <div class="of-hp-bar">
+          <div class="of-hp-bar__fill" [style.width.%]="getHpPercent(active)"></div>
+          <span class="of-hp-bar__text">{{ getCurrentHp(active) }} / {{ getMaxHp(active.staticCardId) }}</span>
+        </div>
+
+        <div class="of-card__meta">
+          <span class="of-chip">Energy {{ active.attachedEnergyCount }}</span>
+        </div>
+
+        <div class="of-status-row">
+          @if (getStatusClass(active)) {
+            <span class="of-status-pill">{{ active.statusConditions?.join(', ') }}</span>
+          }
+          @if (hasStatus(active, CardState.BURNED)) {
+            <span class="of-status-pill of-status-pill--alert">Burned</span>
+          }
+          @if (hasStatus(active, CardState.POISONED)) {
+            <span class="of-status-pill of-status-pill--alert">Poisoned</span>
+          }
+        </div>
+      </article>
+    } @else {
+      <div class="of-empty of-empty--active">
+        <span class="of-empty__title">No active Pokemon</span>
+        <span class="of-empty__subtitle">Waiting for board state</span>
+      </div>
+    }
+  </section>
+
+  <section class="of-bench" aria-label="Opponent bench">
+    @for (slot of benchSlots(); track slot.index) {
+      <div class="of-bench-slot">
+        @if (slot.pokemon; as pokemon) {
+          <article
+            class="of-card of-card--bench"
+            [class.status-asleep]="getStatusClass(pokemon) === 'status-asleep'"
+            [class.status-confused]="getStatusClass(pokemon) === 'status-confused'"
+            [class.status-paralyzed]="getStatusClass(pokemon) === 'status-paralyzed'"
+            (mouseenter)="onCardHover(pokemon.staticCardId, $event)"
+            (mouseleave)="onCardLeave()"
+            (mousemove)="onCardMove($event)">
+            <div class="of-card__topline of-card__topline--bench">
+              <span class="of-card__name">{{ getCardName(pokemon.staticCardId) }}</span>
+              <span class="of-card__hp">{{ getCurrentHp(pokemon) }} / {{ getMaxHp(pokemon.staticCardId) }}</span>
+            </div>
+            <div class="of-hp-bar of-hp-bar--compact">
+              <div class="of-hp-bar__fill" [style.width.%]="getHpPercent(pokemon)"></div>
+            </div>
+            <div class="of-card__meta of-card__meta--compact">
+              <span class="of-chip">E {{ pokemon.attachedEnergyCount }}</span>
+            </div>
+          </article>
+        } @else {
+          <div class="of-empty of-empty--bench">
+            <span class="of-empty__title">Bench {{ slot.index + 1 }}</span>
+            <span class="of-empty__subtitle">Empty</span>
+          </div>
+        }
+      </div>
+    }
+  </section>
+
+  <footer class="of-piles">
+    <span class="of-pile">Deck <strong>{{ deckCount() }}</strong></span>
+    <span class="of-pile">Prizes <strong>{{ prizeCount() }}</strong></span>
+    <span class="of-pile">Hand <strong>{{ handCount() }}</strong></span>
+  </footer>
+</div>

@@ -1,0 +1,110 @@
+<div class="space-y-6 animate-fade-in">
+  <div class="bg-gradient-to-r from-blue-900 via-slate-800 to-blue-900 rounded-xl p-6 sm:p-8 border-2 border-blue-700 shadow-2xl shadow-blue-900/50">
+    <h2 class="text-3xl sm:text-4xl font-bold text-blue-300 mb-2">Batalla y Daño</h2>
+    <p class="text-slate-300 text-sm sm:text-base">Como calcular daño, debilidad, resistencia y KOs</p>
+  </div>
+
+  <div class="space-y-3 sm:space-y-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-xl transition-all duration-300"
+         [class.shadow-xl]="expandedItem() === 'damage'"
+         [class.hover:shadow-xl]="expandedItem() !== 'damage'"
+         [class.hover:border-blue-500]="expandedItem() !== 'damage'"
+         [class.border-blue-500]="expandedItem() === 'damage'"
+         [class.shadow-blue-900]="expandedItem() === 'damage'">
+      <button (click)="toggleItem('damage')"
+              class="w-full text-left px-4 py-3 sm:px-6 sm:py-4 font-semibold text-lg text-blue-300 flex items-center justify-between gap-3">
+        <span>Como Calcular el Daño</span>
+        <span class="text-slate-500 shrink-0">{{ expandedItem() === 'damage' ? '−' : '+' }}</span>
+      </button>
+      @if (expandedItem() === 'damage') {
+        <div class="px-4 sm:px-6 pb-4 sm:pb-6 text-slate-300 text-sm">
+          <ol class="list-decimal list-inside space-y-2 leading-relaxed">
+            <li>Empieza con el daño base indicado a la derecha del ataque</li>
+            <li>Aplica modificadores por efectos de cartas de Entrenador o habilidades</li>
+            <li><strong class="text-yellow-300">Debilidad:</strong> Si el rival tiene debilidad a tu tipo, multiplica el daño x2</li>
+            <li><strong class="text-blue-300">Resistencia:</strong> Resta la resistencia (-20 o -30) al daño final</li>
+            <li>Coloca 1 contador de daño por cada 10 puntos de daño final</li>
+          </ol>
+        </div>
+      }
+    </div>
+
+    <div class="bg-slate-800 border border-slate-700 rounded-xl transition-all duration-300"
+         [class.shadow-xl]="expandedItem() === 'weakness'"
+         [class.hover:shadow-xl]="expandedItem() !== 'weakness'"
+         [class.hover:border-blue-500]="expandedItem() !== 'weakness'"
+         [class.border-blue-500]="expandedItem() === 'weakness'"
+         [class.shadow-blue-900]="expandedItem() === 'weakness'">
+      <button (click)="toggleItem('weakness')"
+              class="w-full text-left px-4 py-3 sm:px-6 sm:py-4 font-semibold text-lg text-blue-300 flex items-center justify-between gap-3">
+        <span>Debilidad y Resistencia</span>
+        <span class="text-slate-500 shrink-0">{{ expandedItem() === 'weakness' ? '−' : '+' }}</span>
+      </button>
+      @if (expandedItem() === 'weakness') {
+        <div class="px-4 sm:px-6 pb-4 sm:pb-6 text-slate-300 text-sm">
+          <p class="leading-relaxed mb-3">
+            Aparecen en la esquina inferior izquierda de la carta de Pokemon:
+          </p>
+          <ul class="list-disc list-inside space-y-2 leading-relaxed">
+            <li><strong class="text-red-400">Debilidad (x2):</strong> Si el atacante es del tipo indicado, el daño se duplica</li>
+            <li><strong class="text-blue-400">Resistencia (-30):</strong> Reduce el daño recibido en 30 (o 20 segun la carta)</li>
+            <li><strong class="text-yellow-300">Importante:</strong> No aplicas Debilidad ni Resistencia a Pokemon en Banca, solo al Activo</li>
+          </ul>
+          <div class="bg-slate-900 rounded-lg p-4 mt-3 border border-slate-700">
+            <p class="text-slate-200 font-medium">Ejemplo:</p>
+            <p class="text-slate-400 text-xs mt-1">Pansage (Planta) ataca a Panpour (Agua) con Latigo Cepa (10 de daño).</p>
+            <p class="text-slate-400 text-xs">Panpour tiene Debilidad a Planta (x2) → 10 x 2 = 20 de daño → 2 contadores de daño.</p>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="bg-slate-800 border border-slate-700 rounded-xl transition-all duration-300"
+         [class.shadow-xl]="expandedItem() === 'ko'"
+         [class.hover:shadow-xl]="expandedItem() !== 'ko'"
+         [class.hover:border-blue-500]="expandedItem() !== 'ko'"
+         [class.border-blue-500]="expandedItem() === 'ko'"
+         [class.shadow-blue-900]="expandedItem() === 'ko'">
+      <button (click)="toggleItem('ko')"
+              class="w-full text-left px-4 py-3 sm:px-6 sm:py-4 font-semibold text-lg text-blue-300 flex items-center justify-between gap-3">
+        <span>Knockout y Cartas de Premio</span>
+        <span class="text-slate-500 shrink-0">{{ expandedItem() === 'ko' ? '−' : '+' }}</span>
+      </button>
+      @if (expandedItem() === 'ko') {
+        <div class="px-4 sm:px-6 pb-4 sm:pb-6 text-slate-300 text-sm">
+          <ul class="list-disc list-inside space-y-2 leading-relaxed">
+            <li>Un Pokemon queda <strong class="text-red-400">Fuera de Combate</strong> si el daño total es igual o superior a sus PS</li>
+            <li>El Pokemon KO y todas las cartas unidas van a la <strong class="text-blue-300">pila de descartes</strong></li>
+            <li>El rival toma <strong class="text-yellow-300">1 carta de Premio</strong> y la añade a su mano</li>
+            <li>Si era un Pokemon-EX, el rival toma <strong class="text-red-400">2 cartas de Premio</strong></li>
+            <li>El jugador debe reemplazar su Activo con un Pokemon de la Banca</li>
+          </ul>
+        </div>
+      }
+    </div>
+
+    <div class="bg-slate-800 border border-slate-700 rounded-xl transition-all duration-300"
+         [class.shadow-xl]="expandedItem() === 'retreat'"
+         [class.hover:shadow-xl]="expandedItem() !== 'retreat'"
+         [class.hover:border-blue-500]="expandedItem() !== 'retreat'"
+         [class.border-blue-500]="expandedItem() === 'retreat'"
+         [class.shadow-blue-900]="expandedItem() === 'retreat'">
+      <button (click)="toggleItem('retreat')"
+              class="w-full text-left px-4 py-3 sm:px-6 sm:py-4 font-semibold text-lg text-blue-300 flex items-center justify-between gap-3">
+        <span>Retirada de Pokemon</span>
+        <span class="text-slate-500 shrink-0">{{ expandedItem() === 'retreat' ? '−' : '+' }}</span>
+      </button>
+      @if (expandedItem() === 'retreat') {
+        <div class="px-4 sm:px-6 pb-4 sm:pb-6 text-slate-300 text-sm">
+          <ul class="list-disc list-inside space-y-2 leading-relaxed">
+            <li>Puedes retirar a tu Pokemon Activo <strong class="text-blue-300">1 vez por turno</strong></li>
+            <li>Descarta 1 Energia del Pokemon por cada simbolo de coste de retirada</li>
+            <li>Los Pokemon <strong class="text-red-400">Dormidos o Paralizados</strong> no pueden retirarse</li>
+            <li>Al retirar, se eliminan todas las Condiciones Especiales y efectos de ataques</li>
+            <li>Si retiras, puedes atacar con tu nuevo Activo en el mismo turno</li>
+          </ul>
+        </div>
+      }
+    </div>
+  </div>
+</div>

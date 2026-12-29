@@ -1,0 +1,116 @@
+<div class="lobby-root">
+  <h2 class="lobby-title">{{ 'lobby.title' | translate }}</h2>
+
+  @if (userDecks().length > 0) {
+    <div class="lobby-sidebar">
+      <span class="lobby-sidebar-label">Your Deck</span>
+      <div class="lobby-deck-list">
+        @for (deck of userDecks(); track deck.id) {
+          <div class="lobby-deck-card"
+               [class.active]="deck.id === selectedDeckId()"
+               (click)="selectedDeckId.set(deck.id)"
+               tabindex="0"
+               role="button"
+               (keydown.enter)="selectedDeckId.set(deck.id)">
+            <span class="lobby-deck-card-name">{{ deck.name }} ({{ deck.staticCardIds.length }}/60)</span>
+            @if (deck.id === selectedDeckId()) {
+              <span class="lobby-deck-card-badge">&#10003;</span>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="lobby-sidebar">
+      <span class="lobby-sidebar-label">No decks available</span>
+      <span style="font-size:8px;color:#666;">Create a deck first in the Deck Builder</span>
+    </div>
+  }
+
+  <button class="lobby-create-btn"
+          [disabled]="creating() || !hasDecks()"
+          (click)="createGame()"
+          tabindex="0">
+    {{ creating() ? ('lobby.creating' | translate) : ('lobby.createNewGame' | translate) }}
+  </button>
+  @if (!hasDecks()) {
+    <span style="font-size:8px;color:#c0392b;text-align:center;">{{ 'lobby.noDeckWarning' | translate }}</span>
+  }
+
+  <!-- Botón Import Deck -->
+  <button class="lobby-import-btn"
+          [disabled]="importing()"
+          (click)="importDeckFromCode()"
+          tabindex="0"
+          style="margin-top: 6px;">
+    {{ importing() ? ('lobby.importing' | translate) : ('lobby.importDeck' | translate) }}
+  </button>
+
+  <div class="deck-picker-container" style="margin-top:12px">
+    <h3 class="deck-picker-title">Join by Match Code</h3>
+    <div style="display:flex;gap:6px;align-items:center">
+      <input
+        class="cp-input"
+        style="flex:1;font-size:9px;padding:4px 8px;background:#1a1a2e;color:#C5C6C7;border:1px solid #444;border-radius:4px;text-transform:uppercase"
+        [value]="matchCodeInput()"
+        (input)="matchCodeInput.set(($any($event.target)).value)"
+        (keydown.enter)="joinByMatchCode()"
+        placeholder="Enter 6-char code"
+        maxlength="6"
+      />
+      <button class="lobby-join-btn" (click)="joinByMatchCode()" [disabled]="!matchCodeInput().trim() || !hasDecks()">
+        Join
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <app-pokeball-loader mode="inline" />
+  } @else if (rooms().length > 0) {
+    <div class="lobby-table">
+      <div class="lobby-table-header enhanced-header">
+        <span>Código</span>
+        <span>Anfitrión</span>
+        <span>Oponente</span>
+        <span>Estado</span>
+        <span></span>
+      </div>
+
+      @for (room of rooms(); track room.gameId) {
+        <div class="lobby-table-row enhanced-row">
+          <span class="match-code">{{ room.matchCode }}</span>
+
+          <span>{{ room.player1Username }}</span>
+          <span>{{ room.player2Username || '—' }}</span>
+
+          <span>
+            @if (room.phase === 'AWAITING_PLAYERS') {
+              <span class="lobby-status-badge waiting">
+                <span class="pulse-dot"></span> {{ 'lobby.waiting' | translate }}
+              </span>
+            } @else {
+              <span class="lobby-status-badge in-progress">En Progreso</span>
+            }
+          </span>
+
+          <span>
+            @if (room.phase === 'AWAITING_PLAYERS') {
+              <button class="lobby-join-btn"
+                      [disabled]="!hasDecks()"
+                      (click)="joinGame(room)"
+                      tabindex="0">
+                {{ 'lobby.join' | translate }}
+              </button>
+            } @else {
+              <span class="text-in-progress">Iniciada</span>
+            }
+          </span>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="lobby-empty">
+      <p>{{ 'lobby.noRooms' | translate }}</p>
+    </div>
+  }
+</div>

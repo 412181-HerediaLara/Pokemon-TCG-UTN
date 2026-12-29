@@ -1,0 +1,25 @@
+.gb-stadium-wrapper {
+  position: absolute;
+  bottom: 140px;
+  left: 1rem;
+  z-index: 60;
+}
+
+.stadium-slot {
+  padding: 6px 14px;
+  border: 1px dashed rgba(102, 252, 241, 0.3);
+  border-radius: 8px;
+  background: rgba(102, 252, 241, 0.04);
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.6);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.stadium-slot__card {
+  color: #66FCF1;
+  font-weight: 600;
+}
+
+.stadium-slot__empty {
+  opacity: 0.5;
+}

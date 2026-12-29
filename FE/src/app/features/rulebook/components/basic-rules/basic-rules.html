@@ -1,0 +1,127 @@
+<div class="space-y-6 animate-fade-in">
+  <div class="bg-gradient-to-r from-blue-900 via-slate-800 to-blue-900 rounded-xl p-6 sm:p-8 border-2 border-blue-700 shadow-2xl shadow-blue-900/50">
+    <h2 class="text-3xl sm:text-4xl font-bold text-blue-300 mb-2">
+      Reglas Básicas y Comunes
+    </h2>
+    <p class="text-slate-300 text-sm sm:text-base">
+      Fundamentos esenciales del Pokémon Trading Card Game
+    </p>
+  </div>
+
+  <div class="space-y-3 sm:space-y-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-xl transition-all duration-300"
+         [class.shadow-xl]="expandedItem() === 'objective'"
+         [class.hover:shadow-xl]="expandedItem() !== 'objective'"
+         [class.hover:border-blue-500]="expandedItem() !== 'objective'"
+         [class.border-blue-500]="expandedItem() === 'objective'"
+         [class.shadow-blue-900]="expandedItem() === 'objective'">
+      <button (click)="toggleItem('objective')"
+              class="w-full text-left px-4 py-3 sm:px-6 sm:py-4 font-semibold text-lg text-blue-300 flex items-center justify-between gap-3">
+        <span>Objetivo del Juego</span>
+        <span class="text-slate-500 shrink-0">{{ expandedItem() === 'objective' ? '−' : '+' }}</span>
+      </button>
+      @if (expandedItem() === 'objective') {
+        <div class="px-4 sm:px-6 pb-4 sm:pb-6 text-slate-300 text-sm leading-relaxed">
+          <p class="mb-3">
+            El objetivo principal es noquear a los Pokémon del oponente y tomar todas tus 6 cartas de premio.
+            También puedes ganar si tu oponente no puede colocar un Pokémon activo al inicio de su turno, o si
+            no puede robar una carta al inicio de su turno. Existen tres formas de ganar:
+          </p>
+          <ul class="list-disc list-inside space-y-1 text-slate-400 ml-2">
+            <li>Tomar todas tus cartas de Premio (6)</li>
+            <li>Dejar Fuera de Combate a todos los Pokémon del rival</li>
+            <li>Que el rival no pueda robar al comenzar su turno</li>
+          </ul>
+        </div>
+      }
+    </div>
+
+    <div class="bg-slate-800 border border-slate-700 rounded-xl transition-all duration-300"
+         [class.shadow-xl]="expandedItem() === 'components'"
+         [class.hover:shadow-xl]="expandedItem() !== 'components'"
+         [class.hover:border-blue-500]="expandedItem() !== 'components'"
+         [class.border-blue-500]="expandedItem() === 'components'"
+         [class.shadow-blue-900]="expandedItem() === 'components'">
+      <button (click)="toggleItem('components')"
+              class="w-full text-left px-4 py-3 sm:px-6 sm:py-4 font-semibold text-lg text-blue-300 flex items-center justify-between gap-3">
+        <span>Componentes Necesarios</span>
+        <span class="text-slate-500 shrink-0">{{ expandedItem() === 'components' ? '−' : '+' }}</span>
+      </button>
+      @if (expandedItem() === 'components') {
+        <div class="px-4 sm:px-6 pb-4 sm:pb-6 text-slate-300 text-sm leading-relaxed">
+          <ul class="list-disc list-inside space-y-2">
+            <li>Un mazo de exactamente 60 cartas (con al menos 1 Pokémon Básico)</li>
+            <li>6 cartas de premio separadas del mazo</li>
+            <li>Contadores de daño (marcadores de 10, 50, 100)</li>
+            <li>Marcadores de estado (Envenenado, Quemado)</li>
+            <li>Una moneda para lanzar (efectos de ataques y condiciones)</li>
+          </ul>
+        </div>
+      }
+    </div>
+
+    <div class="bg-slate-800 border border-slate-700 rounded-xl transition-all duration-300"
+         [class.shadow-xl]="expandedItem() === 'field'"
+         [class.hover:shadow-xl]="expandedItem() !== 'field'"
+         [class.hover:border-blue-500]="expandedItem() !== 'field'"
+         [class.border-blue-500]="expandedItem() === 'field'"
+         [class.shadow-blue-900]="expandedItem() === 'field'">
+      <button (click)="toggleItem('field')"
+              class="w-full text-left px-4 py-3 sm:px-6 sm:py-4 font-semibold text-lg text-blue-300 flex items-center justify-between gap-3">
+        <span>Estructura del Campo de Juego</span>
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-medium bg-red-900 text-red-200 border border-red-700">Importante</span>
+      </button>
+      @if (expandedItem() === 'field') {
+        <div class="px-4 sm:px-6 pb-4 sm:pb-6 text-slate-300 text-sm space-y-3">
+          <p class="leading-relaxed">El campo de juego se divide en varias zonas:</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-slate-900 rounded-lg p-3 border border-slate-600">
+              <h4 class="text-blue-300 font-medium mb-1">Zona Activa</h4>
+              <p class="text-xs text-slate-400">Donde está el Pokémon que batalla actualmente. Solo 1 a la vez.</p>
+            </div>
+            <div class="bg-slate-900 rounded-lg p-3 border border-slate-600">
+              <h4 class="text-blue-300 font-medium mb-1">Banca</h4>
+              <p class="text-xs text-slate-400">Hasta 5 Pokémon de reserva. Entran si el Activo se retira o es noqueado.</p>
+            </div>
+            <div class="bg-slate-900 rounded-lg p-3 border border-slate-600">
+              <h4 class="text-blue-300 font-medium mb-1">Mazo</h4>
+              <p class="text-xs text-slate-400">Las 60 cartas (o menos) de las que robas cada turno.</p>
+            </div>
+            <div class="bg-slate-900 rounded-lg p-3 border border-slate-600">
+              <h4 class="text-blue-300 font-medium mb-1">Pila de Descarte</h4>
+              <p class="text-xs text-slate-400">Cartas usadas o Pokémon derrotados.</p>
+            </div>
+            <div class="bg-slate-900 rounded-lg p-3 border border-slate-600">
+              <h4 class="text-blue-300 font-medium mb-1">Cartas de Premio</h4>
+              <p class="text-xs text-slate-400">6 cartas boca abajo. Tomas 1 por cada Pokémon rival noqueado.</p>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="bg-slate-800 border border-slate-700 rounded-xl transition-all duration-300"
+         [class.shadow-xl]="expandedItem() === 'concepts'"
+         [class.hover:shadow-xl]="expandedItem() !== 'concepts'"
+         [class.hover:border-blue-500]="expandedItem() !== 'concepts'"
+         [class.border-blue-500]="expandedItem() === 'concepts'"
+         [class.shadow-blue-900]="expandedItem() === 'concepts'">
+      <button (click)="toggleItem('concepts')"
+              class="w-full text-left px-4 py-3 sm:px-6 sm:py-4 font-semibold text-lg text-blue-300 flex items-center justify-between gap-3">
+        <span>Conceptos Fundamentales</span>
+        <span class="text-slate-500 shrink-0">{{ expandedItem() === 'concepts' ? '−' : '+' }}</span>
+      </button>
+      @if (expandedItem() === 'concepts') {
+        <div class="px-4 sm:px-6 pb-4 sm:pb-6 text-slate-300 text-sm">
+          <ul class="list-disc list-inside space-y-2 leading-relaxed">
+            <li><span class="text-blue-300">PS (Puntos de Salud):</span> Vida del Pokémon. Si el daño es igual o mayor a PS, queda Fuera de Combate.</li>
+            <li><span class="text-blue-300">Debilidad:</span> Si el atacante es del tipo indicado, el daño se multiplica por 2.</li>
+            <li><span class="text-blue-300">Resistencia:</span> Reduce el daño recibido en -30 o -20 segun la carta.</li>
+            <li><span class="text-blue-300">Coste de Retirada:</span> Energías que debes descartar para retirar al Activo.</li>
+            <li><span class="text-blue-300">Evolución:</span> Colocar una carta de Fase 1 sobre un Básico, o Fase 2 sobre Fase 1.</li>
+          </ul>
+        </div>
+      }
+    </div>
+  </div>
+</div>

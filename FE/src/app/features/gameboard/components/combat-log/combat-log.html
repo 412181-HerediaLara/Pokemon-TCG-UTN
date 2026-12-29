@@ -1,0 +1,13 @@
+<div class="combat-log">
+  <div class="combat-log__header">Combat Log</div>
+  <div #scrollContainer class="combat-log__list">
+    @for (entry of visibleEntries(); track entry.id) {
+      <div class="combat-log__entry">
+        <span class="combat-log__phase">[{{ entry.phase }}]</span>
+        <span class="combat-log__description">{{ entry.description }}</span>
+      </div>
+    } @empty {
+      <div class="combat-log__empty">No combat activity yet</div>
+    }
+  </div>
+</div>

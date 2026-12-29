@@ -1,0 +1,433 @@
+@import url('https://fonts.googleapis.com/css?family=VT323');
+
+:host {
+  --poke-primary: #f65a52;
+  --poke-primary-dark: #d43e36;
+  --poke-primary-tint: #f78882;
+  --poke-secondary: #94acbd;
+  --poke-secondary-dark: #7892a3;
+  --poke-options-color: #c5d5ee;
+  --poke-options-hover: #b0c3e0;
+  --poke-success: #7bd55a;
+  --poke-error: #ff8b62;
+  --poke-black: #333;
+  --poke-white: #fff;
+  --border-radius-main: 1rem;
+  --border-width: 6px;
+  --options-height: 48px;
+
+  display: block;
+  font-family: 'VT323', monospace;
+  font-size: 16px;
+  line-height: 1.875em;
+  color: var(--poke-black);
+  background-color: var(--poke-primary);
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.container {
+  width: 100%;
+  max-width: 400px;
+  position: relative;
+  margin: 50px auto;
+  padding: 0 1rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+  white-space: nowrap;
+}
+
+.spacer {
+  margin-bottom: 0.5rem;
+}
+
+.button {
+  padding: 0.5em 1.5em;
+  border-radius: var(--border-radius-main);
+  border: solid 1px transparent;
+  font-family: 'VT323', monospace;
+  font-size: 1.5rem;
+  background-color: var(--poke-primary-dark);
+  color: var(--poke-black);
+  cursor: pointer;
+  transition: 0.35s;
+}
+
+.button:focus {
+  outline: none;
+  border: 1px dotted var(--poke-primary-tint);
+}
+
+.button:not([disabled]):hover {
+  background-color: var(--poke-black);
+  color: var(--poke-primary);
+}
+
+.poke-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  max-width: 500px;
+  margin: auto;
+}
+
+.poke-intro-trainer {
+  position: relative;
+  margin-bottom: 1rem;
+  height: 200px;
+  width: 200px;
+}
+
+.poke-intro-trainer .poke-trainer-img {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: 200px;
+  opacity: 0;
+  transition: 0.4s cubic-bezier(0.22, 0.75, 0.53, 0.99);
+}
+
+.poke-intro-trainer .poke-trainer-img.active {
+  transform: translateX(-50%);
+  opacity: 1;
+}
+
+.poke-intro-trainer .poke-trainer-img-classic {
+  bottom: 5px;
+  height: 180px;
+  image-rendering: pixelated;
+  transform: translateX(-80%);
+}
+
+.poke-intro-trainer .poke-trainer-img-master {
+  transform: translateX(-20%);
+}
+
+@media (max-width: 479px) {
+  .poke-intro-trainer .poke-trainer-img {
+    display: none;
+  }
+}
+
+.poke-ball {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: 150px;
+  width: 150px;
+  border-radius: 50%;
+  background-color: var(--poke-primary-dark);
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+}
+
+.poke-ball::before,
+.poke-ball::after {
+  content: '';
+  position: absolute;
+}
+
+.poke-ball::before {
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  height: 40px;
+  width: 40px;
+  border-radius: 50%;
+  border: solid var(--border-width) var(--poke-primary);
+  background-color: var(--poke-primary-tint);
+  transform: translate(-50%, -50%);
+}
+
+.poke-ball::after {
+  z-index: 1;
+  top: 50%;
+  height: 50%;
+  width: 100%;
+  border-top: solid var(--border-width) var(--poke-primary);
+  background-color: var(--poke-primary-tint);
+}
+
+.poke-title {
+  position: absolute;
+  top: -2rem;
+}
+
+.poke-question {
+  position: absolute;
+  right: calc(100% + 0.5rem);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.poke-question-wrapper {
+  position: relative;
+  width: 250px;
+}
+
+.poke-question-number {
+  font-size: 8rem;
+  line-height: 0.4;
+  color: var(--poke-primary-tint);
+}
+
+.poke-score {
+  position: absolute;
+  top: 6rem;
+  right: calc(100% + 0.5rem);
+  padding-top: 1rem;
+  font-size: 1.25rem;
+  white-space: nowrap;
+  color: var(--poke-black);
+}
+
+.poke-score::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 40px;
+  height: var(--border-width);
+  background-color: var(--poke-black);
+}
+
+.poke-image {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 250px;
+  height: 250px;
+  border-radius: var(--border-radius-main);
+  border: solid var(--border-width) var(--poke-black);
+  background-color: var(--poke-white);
+  overflow: hidden;
+}
+
+.poke-image::before,
+.poke-image::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+}
+
+.poke-image::before {
+  width: 100px;
+  height: 100px;
+  background-color: var(--poke-options-color);
+  opacity: 1;
+  transition: 0.65s ease-in-out;
+}
+
+.poke-image::after {
+  width: 100px;
+  height: 100px;
+  border: solid calc(var(--border-width) * 2) var(--poke-options-color);
+  transform: scale(0);
+  transition: 0.4s ease-in-out;
+}
+
+.poke-image-img {
+  width: auto;
+  height: 150px;
+}
+
+.poke-image-success::before {
+  transform: scale(4);
+  opacity: 0.5;
+  background-color: var(--poke-success);
+}
+
+.poke-image-success::after {
+  transform: scale(1);
+  border-color: var(--poke-success);
+}
+
+.poke-image-error::before {
+  transform: scale(4);
+  opacity: 0.5;
+  background-color: var(--poke-error);
+}
+
+.poke-image-error::after {
+  transform: scale(1);
+  border-color: var(--poke-error);
+  width: 10px;
+  border-radius: var(--border-radius-main);
+  transform: rotate(45deg);
+}
+
+.poke-options {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 3;
+  top: -30px;
+  padding: 0 20px;
+  margin: 0 auto;
+  width: 170px;
+  border-radius: var(--border-radius-main);
+  background-color: var(--poke-black);
+}
+
+.poke-options:not(.poke-options-answers) .poke-options-button:not(.selected):hover {
+  background-color: var(--poke-options-hover);
+  transform: translateY(calc(var(--border-width) / -2));
+}
+
+.poke-options:not(.poke-options-answers) .poke-options-button:not(.selected):active::before {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.poke-options.poke-options-answers .poke-options-button {
+  cursor: default;
+}
+
+.poke-options.poke-options-answers .poke-options-button:not(.error):not(.success) {
+  color: var(--poke-secondary);
+}
+
+.poke-options-button {
+  position: relative;
+  width: 100%;
+  padding: 0.5em;
+  min-width: 200px;
+  max-height: var(--options-height);
+  border: solid var(--border-width) var(--poke-black);
+  border-radius: var(--border-radius-main);
+  background-color: var(--poke-options-color);
+  font-family: 'VT323', monospace;
+  font-size: 1.125rem;
+  transition: 0.45s;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.poke-options-button:focus {
+  outline: none;
+}
+
+.poke-options-button::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  height: 200px;
+  width: 200px;
+  border-radius: 50%;
+  background-color: var(--poke-secondary);
+  transform: translate(-50%, -50%) scale(0);
+  transition: 0.2s ease-in-out;
+}
+
+.poke-options-button:not(:last-child) {
+  margin-bottom: calc(var(--border-width) / 2);
+}
+
+.poke-options-button.selected {
+  background-color: var(--poke-secondary);
+}
+
+.poke-options-button.error {
+  background-color: var(--poke-error);
+}
+
+.poke-options-button.success {
+  background-color: var(--poke-success);
+}
+
+.poke-buttons {
+  text-align: center;
+}
+
+.poke-buttons .button {
+  padding: 1em;
+  width: 110px;
+  height: 100px;
+  color: var(--poke-white);
+}
+
+.poke-buttons .button[disabled] {
+  color: var(--poke-primary-tint);
+  opacity: 0.7;
+  cursor: default;
+}
+
+.poke-buttons .button:not([disabled]):hover {
+  transform: translateX(0);
+}
+
+.poke-buttons .button:not(:last-child) {
+  margin-bottom: var(--border-width);
+}
+
+@media (min-width: 480px) {
+  .poke-buttons {
+    position: absolute;
+    top: 20px;
+    left: 100%;
+  }
+
+  .poke-buttons .button {
+    padding-left: calc(1em + 10px);
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    transform: translateX(-10px);
+  }
+}
+
+.poke-final {
+  text-align: center;
+}
+
+.poke-final-score {
+  display: block;
+  position: relative;
+  margin-bottom: 1rem;
+}
+
+.poke-final-score::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  height: 100px;
+  width: 100px;
+  border-radius: 50%;
+  border: solid calc(var(--border-width) * 2) var(--poke-primary-dark);
+  transform: translate(-50%, -50%);
+  opacity: 0.3;
+  animation: grow 2s infinite ease-in-out;
+}
+
+.poke-final-score-number {
+  font-size: 8rem;
+  line-height: 0.4;
+  color: var(--poke-primary-tint);
+}
+
+.poke-classic .poke-image-img {
+  image-rendering: pixelated;
+}
+
+@keyframes grow {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+}

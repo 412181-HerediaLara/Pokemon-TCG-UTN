@@ -1,0 +1,55 @@
+<div class="deck-selection-root">
+  <h2 class="deck-selection-title">{{ 'deckSelection.title' | translate }}</h2>
+  <p class="deck-selection-sub">{{ 'deckSelection.subtitle' | translate }}</p>
+
+  @if (decks().length) {
+    <div class="deck-selection-grid">
+      @for (deck of decks(); track deck.id) {
+        <div class="deck-selection-card"
+             [class.active]="deck.id === selectedId()"
+             [class.inactive]="!deck.isActive && deck.id !== selectedId()"
+             (click)="select(deck.id)"
+             (keydown.enter)="select(deck.id)"
+             tabindex="0"
+             role="button"
+             [attr.aria-label]="('deckSelection.selectDeck' | translate) + deck.name">
+          <div class="deck-selection-card-header">
+            <span class="deck-selection-name">{{ deck.name }}</span>
+            @if (deck.id === selectedId()) {
+              <span class="deck-selection-badge">{{ 'deckSelection.selected' | translate }}</span>
+            }
+          </div>
+          <div class="deck-selection-energy-bars">
+            @for (e of deck.energyDistribution; track e.type) {
+              <div class="deck-selection-bar-container" [title]="e.type + ': ' + e.percentage + '%'">
+                <div class="deck-selection-bar"
+                     [class]="'energy-' + (e.type | lowercase)"
+                     [style.width.%]="e.percentage">
+                </div>
+                <span class="deck-selection-bar-label">{{ e.type }}</span>
+              </div>
+            }
+          </div>
+          <div class="deck-selection-meta">
+            <span>{{ 'deckSelection.cards' | translate }} {{ deck.cardCount }}/60</span>
+          </div>
+          <button class="deck-selection-select-btn"
+                  [class.selected]="deck.id === selectedId()"
+                  (click)="$event.stopPropagation(); select(deck.id)"
+                  tabindex="-1">
+            {{ deck.id === selectedId() ? ('deckSelection.selectedCheck' | translate) : ('deckSelection.selectDeckBtn' | translate) }}
+          </button>
+        </div>
+      }
+    </div>
+    <div class="deck-selection-create-card" (click)="createNewDeck()" tabindex="0" role="button" [attr.aria-label]="'deckSelection.createNew' | translate">
+      <div class="deck-selection-create-icon">+</div>
+      <span class="deck-selection-create-label">{{ 'deckSelection.newDeck' | translate }}</span>
+    </div>
+  } @else {
+    <div class="deck-selection-empty">
+      <p>{{ 'deckSelection.noDecks' | translate }}</p>
+      <button class="deck-selection-create-btn" (click)="createNewDeck()">{{ 'deckSelection.createDeck' | translate }}</button>
+    </div>
+  }
+</div>

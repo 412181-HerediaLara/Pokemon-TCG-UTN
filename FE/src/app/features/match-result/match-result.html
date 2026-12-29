@@ -1,0 +1,31 @@
+<div class="match-result-root">
+  @if (result) {
+    <div class="match-result-body animate-fade-in">
+      <div class="match-result-headline" [class.victory]="result.isVictory" [class.defeat]="!result.isVictory">
+        {{ result.isVictory ? ('matchResult.victory' | translate) : ('matchResult.defeat' | translate) }}
+      </div>
+      <p class="match-result-condition">{{ result.condition }}</p>
+
+      <div class="match-result-breakdown">
+        <div class="match-result-stat">
+          <span class="match-result-stat-value">{{ result.duration }}</span>
+          <span class="match-result-stat-label">{{ 'matchResult.duration' | translate }}</span>
+        </div>
+        <div class="match-result-stat">
+          <span class="match-result-stat-value">{{ result.totalDamageDealt }}</span>
+          <span class="match-result-stat-label">{{ 'matchResult.damageDealt' | translate }}</span>
+        </div>
+        <div class="match-result-stat">
+          <span class="match-result-stat-value">{{ result.roundsPlayed }}</span>
+          <span class="match-result-stat-label">{{ 'matchResult.rounds' | translate }}</span>
+        </div>
+      </div>
+
+      <button class="match-result-back-btn" tabindex="0">{{ 'matchResult.returnToDashboard' | translate }}</button>
+    </div>
+  } @else {
+    <div class="match-result-empty">
+      <p>{{ 'matchResult.noData' | translate }}</p>
+    </div>
+  }
+</div>

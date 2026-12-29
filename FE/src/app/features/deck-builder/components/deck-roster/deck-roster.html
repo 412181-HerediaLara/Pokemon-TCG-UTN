@@ -1,0 +1,45 @@
+<div class="flex flex-col h-full min-h-0">
+    <!-- Header -->
+    <div class="flex-shrink-0 bg-white/5 border-b border-white/10 px-4 py-2 rounded-t-2xl">
+    <span class="font-semibold text-cyan-400 tracking-wide text-sm uppercase">
+      {{ 'deckRoster.rosterIndex' | translate }}
+    </span>
+    </div>
+
+    <!-- Scrollable list -->
+    <div class="flex-1 overflow-y-auto min-h-0 p-3 space-y-2">
+        @for (card of uniqueCards(); track card.id) {
+            <div class="flex items-center gap-3 p-2 rounded-xl
+                  bg-white/5 hover:bg-white/10 transition-all duration-150">
+                <!-- Card image mini -->
+                <div class="w-12 flex-shrink-0 overflow-hidden rounded-lg shadow-md"
+                     style="aspect-ratio: 2.5 / 3.5;">
+                    <img [src]="card.imageSmall" [alt]="card.name" class="w-full h-full object-cover" />
+                </div>
+
+                <div class="flex-1 min-w-0">
+                    <p class="font-medium text-gray-200 truncate">{{ card.name }}</p>
+                    <p class="text-xs text-gray-400 truncate">
+                        {{ card.supertype }}
+                        @if (card.stage) { — {{ card.stage }} }
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-2 flex-shrink-0">
+                    <span class="text-sm font-bold text-cyan-400">x{{ getCopyCount(card.id) }}</span>
+                    <button class="w-6 h-6 rounded-full bg-red-500/80 hover:bg-red-600
+                         text-white font-bold text-xs flex items-center justify-center
+                         transition-colors shadow-sm"
+                            (click)="$event.stopPropagation(); removeCard.emit(card)">
+                        ✕
+                    </button>
+                </div>
+            </div>
+        } @empty {
+            <div class="flex flex-col items-center justify-center py-12 text-gray-500">
+                <p class="text-sm">{{ 'deckRoster.noCardsAdded' | translate }}</p>
+                <p class="text-xs mt-1">{{ 'deckRoster.browseLibrary' | translate }}</p>
+            </div>
+        }
+    </div>
+</div>

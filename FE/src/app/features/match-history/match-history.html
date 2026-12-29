@@ -1,0 +1,34 @@
+<div class="match-history-root">
+  <h2 class="match-history-title">{{ 'matchHistory.title' | translate }}</h2>
+
+  @if (loading()) {
+    <app-pokeball-loader mode="inline" />
+  } @else if (matches(); as list) {
+    @if (list.length > 0) {
+      <div class="match-history-list animate-slide-up">
+        @for (match of list; track match.id) {
+          <div class="match-history-row">
+            <span class="match-history-result"
+                  [class.win]="match.result === 'win'"
+                  [class.loss]="match.result === 'loss'">
+              {{ match.result === 'win' ? ('matchHistory.win' | translate) : ('matchHistory.loss' | translate) }}
+            </span>
+            <div class="match-history-info">
+              <span class="match-history-opponent">{{ match.opponent }}</span>
+              <span class="match-history-meta">{{ match.date }} · {{ match.duration }} · {{ match.rounds }} rounds</span>
+            </div>
+            <button class="match-history-detail-btn" tabindex="0">{{ 'matchHistory.viewLog' | translate }}</button>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="match-history-empty">
+        <p>{{ 'matchHistory.noMatches' | translate }}</p>
+      </div>
+    }
+  } @else {
+    <div class="match-history-empty">
+      <p>No matches played yet</p>
+    </div>
+  }
+</div>

@@ -1,0 +1,110 @@
+<div id="app">
+  <app-pokeball-home />
+  <div [class.poke-classic]="classic()" class="container">
+
+    @if (!isPlaying() && !isDone()) {
+      <section class="poke-section">
+        <h2>{{ 'wtp.whatTrainer' | translate }}</h2>
+        <div class="poke-intro-trainer">
+          <div class="poke-ball"></div>
+          <img
+            [class.active]="trainerHovered() === 'classic'"
+            class="poke-trainer-img poke-trainer-img-classic"
+            src="https://raw.githubusercontent.com/tiffachoo/pokesprites/master/trainers/red-rb.png"
+            [alt]="'wtp.trainerRed' | translate"
+          >
+          <img
+            [class.active]="trainerHovered() === 'master'"
+            class="poke-trainer-img poke-trainer-img-master"
+            src="https://raw.githubusercontent.com/tiffachoo/pokesprites/master/trainers/red-sm.png"
+            [alt]="'wtp.trainerRedAgain' | translate"
+          >
+        </div>
+        <button
+          class="button spacer"
+          (click)="startGame(151)"
+          (mouseover)="trainerHover('classic')"
+          (mouseout)="trainerHover()"
+        >
+          {{ 'wtp.classic' | translate }}
+        </button>
+        <button
+          class="button"
+          (click)="startGame(0)"
+          (mouseover)="trainerHover('master')"
+          (mouseout)="trainerHover()"
+        >
+          {{ 'wtp.master' | translate }}
+        </button>
+      </section>
+    }
+
+    @if (isPlaying()) {
+      <section class="poke-section">
+        <h1 class="poke-title">{{ 'wtp.title' | translate }}</h1>
+        <div class="poke-question-wrapper">
+          <span class="poke-question">
+            <span class="poke-question-number">{{ question() }}</span>
+            <span class="poke-question-amount">/ {{ questionAmount }}</span>
+          </span>
+          <span class="poke-score">
+            {{ score() }}
+            <small>{{ 'wtp.pts' | translate }}</small>
+          </span>
+          <div
+            class="poke-image"
+            [class.poke-image-success]="isChecked() && selected().name === answer()?.name"
+            [class.poke-image-error]="isChecked() && selected().name !== answer()?.name"
+          >
+            <img
+              [src]="image()"
+              [alt]="'wtp.noCheating' | translate"
+              class="poke-image-img"
+            >
+          </div>
+          <div
+            [class.poke-options-answers]="isChecked()"
+            class="poke-options"
+          >
+            @for (pokemon of options(); track pokemon.name; let i = $index) {
+              <button
+                [attr.data-index]="i"
+                [class.selected]="selected().index === i"
+                [class.success]="isChecked() && pokemon.name === answer()?.name"
+                [class.error]="isChecked() && selected().index === i && selected().name !== answer()?.name"
+                class="poke-options-button"
+                (click)="selectAnswer(pokemon.name, i)"
+              >{{ pokemon.name | prettifyName }}</button>
+            }
+          </div>
+          <footer class="poke-buttons">
+            <button
+              [disabled]="isChecked() || !hasSelection()"
+              class="button"
+              (click)="checkAnswer()"
+            >{{ 'wtp.submit' | translate }}</button>
+            <button
+              [disabled]="!isChecked()"
+              class="button"
+              (click)="getNextQuestion()"
+            >{{ 'wtp.next' | translate }}</button>
+          </footer>
+        </div>
+      </section>
+    }
+
+    @if (isDone()) {
+      <section class="poke-final">
+        <h2>{{ 'wtp.finalScore' | translate }}</h2>
+        <span class="poke-final-score">
+          <span class="poke-final-score-number">{{ score() }}</span>
+          {{ 'wtp.pts' | translate }}
+        </span>
+        <button
+          class="button"
+          (click)="restartGame()"
+        >{{ 'wtp.playAgain' | translate }}</button>
+      </section>
+    }
+  </div>
+</div>

@@ -1,0 +1,21 @@
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 8px;
+  background: #45A29E;
+  color: #fff;
+  padding: 8px 16px;
+  z-index: 99999;
+  border-radius: 0 0 4px 4px;
+  font-family: Inconsolata, monospace;
+  font-size: 12px;
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: 0;
+}
+#main-content {
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+}

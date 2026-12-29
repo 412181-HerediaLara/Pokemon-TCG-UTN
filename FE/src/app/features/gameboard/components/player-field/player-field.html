@@ -1,0 +1,167 @@
+<div class="pf-root">
+  <div class="pf-row">
+    <div class="pf-active-slot"
+         [class.highlight-valid]="isMyTurn()"
+         [attr.data-drop]="'ACTIVE'">
+      @if (state()?.activePokemon; as active) {
+        <div class="pf-slot-inner"
+             [class]="getStatusClass(active)"
+             (mouseenter)="onCardHover(active.staticCardId, $event)"
+             (mouseleave)="onCardLeave()"
+             (mousemove)="onCardMove($event)">
+          <app-lazy-image
+            [src]="getCardImage(active.staticCardId)"
+            [alt]="getCardName(active.staticCardId)"
+            placeholder="assets/card-back.png"
+            class="pf-card-image">
+          </app-lazy-image>
+
+          <div class="pf-hp-bar">
+            <div class="pf-hp-fill" [style.width.%]="getHpPercent(active)"></div>
+            <span class="pf-hp-text">HP {{ currentHp(active) }}/{{ getMaxHp(active.staticCardId) }}</span>
+          </div>
+
+          <div class="pf-energy-icons">
+            @for (i of range(active.attachedEnergyCount); track i) {
+              <span class="pf-energy-dot"></span>
+            }
+          </div>
+
+          @if (active.attachedToolId) {
+            <div class="pf-tool-badge" title="Herramienta equipada">&#9881;</div>
+          }
+
+          @if (active.damageCounters > 0) {
+            <div class="pf-damage-indicator">-{{ active.damageCounters * 10 }}</div>
+          }
+
+          @if (active.statusConditions?.length > 0) {
+            <div class="pf-status-badges">
+              @if (active.statusConditions?.includes(CardState.ASLEEP)) {
+                <span class="pf-status-badge pf-status-slp">SLP</span>
+              }
+              @if (active.statusConditions?.includes(CardState.CONFUSED)) {
+                <span class="pf-status-badge pf-status-cnf">CNF</span>
+              }
+              @if (active.statusConditions?.includes(CardState.PARALYZED)) {
+                <span class="pf-status-badge pf-status-par">PAR</span>
+              }
+              @if (active.statusConditions?.includes(CardState.BURNED)) {
+                <span class="pf-status-badge pf-status-brn">BRN</span>
+              }
+              @if (active.statusConditions?.includes(CardState.POISONED)) {
+                <span class="pf-status-badge pf-status-psn">PSN</span>
+              }
+            </div>
+          }
+
+          @if (isMyTurn()) {
+            <div class="pf-active-actions">
+              <button class="pf-btn pf-btn-attack" (click)="attack(0)">Attack 1</button>
+              <button class="pf-btn pf-btn-attack" (click)="attack(1)">Attack 2</button>
+              <button class="pf-btn pf-btn-ability" (click)="useAbility(active.instanceId)">Ability</button>
+              <div class="pf-retreat-container">
+                <select class="pf-retreat-select" (change)="onRetreatSelect($event)" [disabled]="!isMyTurn()">
+                  @for (item of benchSlotsWithIndex(); track item.index) {
+                    <option [value]="item.index">{{ item.slot ? getCardName(item.slot.staticCardId) : 'Vacio' }}</option>
+                  }
+                </select>
+                <button class="pf-btn pf-btn-retreat" (click)="emitRetreat()">Retreat</button>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="pf-slot-inner pf-slot-inner-empty">
+          <span class="pf-slot-label">Active</span>
+        </div>
+      }
+    </div>
+
+    <div class="pf-bench">
+      @for (item of benchSlotsWithIndex(); track item.index) {
+        <div class="pf-bench-slot"
+             [class.pf-bench-empty]="!item.slot"
+             [attr.data-drop]="'BENCH_' + item.index">
+          @if (item.slot; as pokemon) {
+            <div class="pf-slot-inner"
+                 [class]="getStatusClass(pokemon)"
+                 (mouseenter)="onCardHover(pokemon.staticCardId, $event)"
+                 (mouseleave)="onCardLeave()"
+                 (mousemove)="onCardMove($event)">
+              <app-lazy-image
+                [src]="getCardImage(pokemon.staticCardId)"
+                [alt]="getCardName(pokemon.staticCardId)"
+                placeholder="assets/card-back.png"
+                class="pf-card-image pf-card-small-img">
+              </app-lazy-image>
+
+              <div class="pf-hp-bar pf-hp-bar-small">
+                <div class="pf-hp-fill" [style.width.%]="getHpPercent(pokemon)"></div>
+                <span class="pf-hp-text">HP {{ currentHp(pokemon) }}/{{ getMaxHp(pokemon.staticCardId) }}</span>
+              </div>
+              <div class="pf-energy-icons">
+                @for (i of range(pokemon.attachedEnergyCount); track i) {
+                  <span class="pf-energy-dot"></span>
+                }
+              </div>
+              @if (pokemon.attachedToolId) {
+                <div class="pf-tool-badge pf-tool-badge--small" title="Herramienta equipada">&#9881;</div>
+              }
+              @if (pokemon.damageCounters > 0) {
+                <div class="pf-damage-indicator">-{{ pokemon.damageCounters * 10 }}</div>
+              }
+              @if (pokemon.statusConditions?.length > 0) {
+                <div class="pf-status-badges pf-status-badges--compact">
+                  @if (pokemon.statusConditions?.includes(CardState.ASLEEP)) {
+                    <span class="pf-status-badge pf-status-slp">SLP</span>
+                  }
+                  @if (pokemon.statusConditions?.includes(CardState.CONFUSED)) {
+                    <span class="pf-status-badge pf-status-cnf">CNF</span>
+                  }
+                  @if (pokemon.statusConditions?.includes(CardState.PARALYZED)) {
+                    <span class="pf-status-badge pf-status-par">PAR</span>
+                  }
+                  @if (pokemon.statusConditions?.includes(CardState.BURNED)) {
+                    <span class="pf-status-badge pf-status-brn">BRN</span>
+                  }
+                  @if (pokemon.statusConditions?.includes(CardState.POISONED)) {
+                    <span class="pf-status-badge pf-status-psn">PSN</span>
+                  }
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="pf-slot-inner pf-slot-inner-empty">
+              <span class="pf-slot-label">Bench {{ item.index + 1 }}</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="pf-piles">
+    <div class="pf-pile">
+      <div class="pf-card-back"></div>
+      <span class="pf-pile-count">Deck: {{ deckCount() }}</span>
+    </div>
+    <div class="pf-pile">
+      <div class="pf-card-back"></div>
+      <span class="pf-pile-count">Prizes: {{ prizeCount() }}</span>
+    </div>
+    <div class="pf-pile">
+      @if (discardTopId(); as topId) {
+        <app-lazy-image
+          [src]="getCardImage(topId)"
+          [alt]="getCardName(topId)"
+          placeholder="assets/card-back.png"
+          class="pf-card-small-img">
+        </app-lazy-image>
+      } @else {
+        <div class="pf-card-back"></div>
+      }
+      <span class="pf-pile-count">Discard</span>
+    </div>
+  </div>
+</div>
