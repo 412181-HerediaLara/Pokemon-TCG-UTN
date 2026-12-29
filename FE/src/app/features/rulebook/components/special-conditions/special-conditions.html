@@ -1,0 +1,57 @@
+<div class="space-y-6 animate-fade-in">
+  <div class="bg-gradient-to-r from-blue-900 via-slate-800 to-blue-900 rounded-xl p-6 sm:p-8 border-2 border-blue-700 shadow-2xl shadow-blue-900/50">
+    <h2 class="text-3xl sm:text-4xl font-bold text-blue-300 mb-2">Condiciones Especiales</h2>
+    <p class="text-slate-300 text-sm sm:text-base">Estados alterados que afectan a los Pokemon Activos</p>
+  </div>
+
+  <div class="bg-slate-800 rounded-xl p-5 sm:p-6 border border-yellow-700 shadow-lg mb-6">
+    <h3 class="text-sm font-medium text-yellow-300">Regla general:</h3>
+    <p class="text-slate-300 text-sm mt-1">
+      Solo el Pokemon Activo puede sufrir Condiciones Especiales. Al ir a la Banca o evolucionar,
+      se eliminan todas. Un Pokemon puede tener multiples condiciones (ej: Quemado + Paralizado + Envenenado).
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+    @for (condition of conditions; track condition.name) {
+      <div class="bg-slate-800 shadow-xl border border-slate-700 rounded-xl hover:border-blue-500 hover:shadow-2xl hover:shadow-blue-500/20 hover:-translate-y-2 transition-all duration-300 flex flex-col">
+        <div class="p-6 flex flex-col flex-1">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-10 h-10 rounded-full flex items-center justify-center text-lg font-bold"
+                 [class]="condition.badge">
+              {{ condition.symbol }}
+            </div>
+            <h2 class="font-semibold text-blue-300 text-xl">{{ condition.name }}</h2>
+          </div>
+          <div class="border-t border-slate-700 pt-4">
+            <div class="text-slate-300 text-sm space-y-1" [innerHTML]="condition.effect"></div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="bg-slate-800 border border-slate-700 rounded-xl transition-all duration-300"
+       [class.shadow-xl]="expandedItem() === 'healing'"
+       [class.hover:shadow-xl]="expandedItem() !== 'healing'"
+       [class.hover:border-blue-500]="expandedItem() !== 'healing'"
+       [class.border-blue-500]="expandedItem() === 'healing'"
+       [class.shadow-blue-900]="expandedItem() === 'healing'">
+    <button (click)="toggleItem('healing')"
+            class="w-full text-left px-4 py-3 sm:px-6 sm:py-4 font-semibold text-lg text-blue-300 flex items-center justify-between gap-3">
+      <span>Como Curar Condiciones Especiales</span>
+      <span class="text-slate-500 shrink-0">{{ expandedItem() === 'healing' ? '−' : '+' }}</span>
+    </button>
+    @if (expandedItem() === 'healing') {
+      <div class="px-4 sm:px-6 pb-4 sm:pb-6 text-slate-300 text-sm">
+        <ul class="list-disc list-inside space-y-2 leading-relaxed">
+          <li><strong class="text-blue-300">Retirar a la Banca:</strong> Elimina TODAS las condiciones (excepto Dormido/Paralizado que impiden retirarse)</li>
+          <li><strong class="text-blue-300">Evolucionar:</strong> Elimina todas las condiciones especiales</li>
+          <li><strong class="text-blue-300">Entre turnos:</strong> Se procesan en orden: Envenenado → Quemado → Dormido → Paralizado</li>
+          <li><strong class="text-blue-300">Cartas de Entrenador:</strong> Algunas cartas curan condiciones especificas</li>
+        </ul>
+      </div>
+    }
+  </div>
+
+</div>

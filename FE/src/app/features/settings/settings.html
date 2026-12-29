@@ -1,0 +1,56 @@
+<div class="settings-root">
+  <h2 class="settings-title">{{ 'settings.title' | translate }}</h2>
+
+  @if (settings) {
+    <div class="settings-body animate-slide-up">
+      <div class="settings-group">
+        <h3 class="settings-group-title">{{ 'settings.audio' | translate }}</h3>
+        <div class="settings-row">
+          <span class="settings-label">{{ 'settings.masterVolume' | translate }}</span>
+          <div class="settings-slider-track">
+            <div class="settings-slider-fill" [style.width.%]="settings.masterVolume"></div>
+          </div>
+          <span class="settings-value">{{ settings.masterVolume }}%</span>
+        </div>
+        <div class="settings-row">
+          <span class="settings-label">{{ 'settings.music' | translate }}</span>
+          <div class="settings-slider-track">
+            <div class="settings-slider-fill" [style.width.%]="settings.musicVolume"></div>
+          </div>
+          <span class="settings-value">{{ settings.musicVolume }}%</span>
+        </div>
+        <div class="settings-row">
+          <span class="settings-label">{{ 'settings.sfx' | translate }}</span>
+          <div class="settings-slider-track">
+            <div class="settings-slider-fill" [style.width.%]="settings.sfxVolume"></div>
+          </div>
+          <span class="settings-value">{{ settings.sfxVolume }}%</span>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <h3 class="settings-group-title">{{ 'settings.video' | translate }}</h3>
+        <div class="settings-row">
+          <span class="settings-label">{{ 'settings.resolution' | translate }}</span>
+          <span class="settings-value">{{ settings.screenResolution }}</span>
+        </div>
+        <div class="settings-row">
+          <span class="settings-label">{{ 'settings.graphicsQuality' | translate }}</span>
+          <span class="settings-value">{{ settings.graphicsQuality }}</span>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <h3 class="settings-group-title">{{ 'settings.account' | translate }}</h3>
+        <div class="settings-row">
+          <span class="settings-label">{{ 'settings.email' | translate }}</span>
+          <span class="settings-value">{{ settings.email }}</span>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="settings-empty">
+      <p>{{ 'settings.noData' | translate }}</p>
+    </div>
+  }
+</div>

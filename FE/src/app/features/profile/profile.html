@@ -1,0 +1,94 @@
+<div class="profile-root">
+  <h2 class="profile-title">{{ 'profile.title' | translate }}</h2>
+
+  @if (loading()) {
+    <app-pokeball-loader mode="inline" />
+  } @else if (profile(); as p) {
+    @if (editing()) {
+      <div class="profile-body">
+        <div class="profile-avatar-frame">
+          @if (editForm().imgUrl) {
+            <img [src]="'assets/profile-pics/' + editForm().imgUrl" class="profile-avatar-img" [alt]="'profile.avatarAlt' | translate">
+          } @else {
+            <div class="profile-avatar-placeholder">{{ p.username[0] }}</div>
+          }
+        </div>
+
+        <div class="profile-pic-grid">
+          @for (pic of profilePics; track pic) {
+            <button class="profile-pic-option" [class.selected]="editForm().imgUrl === pic"
+                    (click)="selectProfilePic(pic)">
+              <img [src]="'assets/profile-pics/' + pic" [alt]="pic">
+            </button>
+          }
+        </div>
+
+        <div class="edit-field">
+          <label>{{ 'profile.username' | translate }}</label>
+          <input [value]="editForm().username" (input)="editForm.update(f => ({...f, username: ($any($event.target).value)}))">
+        </div>
+        <div class="edit-field">
+          <label>{{ 'profile.email' | translate }}</label>
+          <input type="email" [value]="editForm().email" (input)="editForm.update(f => ({...f, email: ($any($event.target).value)}))">
+        </div>
+        <div class="edit-field">
+          <label>{{ 'profile.passwordLabel' | translate }}</label>
+          <input type="password" [value]="editForm().password" (input)="editForm.update(f => ({...f, password: ($any($event.target).value)}))">
+        </div>
+
+        <div class="edit-actions">
+          <button class="profile-btn" (click)="saveProfile()" [disabled]="saving()">
+            {{ saving() ? ('profile.saving' | translate) : ('profile.save' | translate) }}
+          </button>
+          <button class="profile-btn profile-btn-secondary" (click)="cancelEdit()">{{ 'profile.cancel' | translate }}</button>
+        </div>
+      </div>
+    } @else {
+      <div class="profile-body">
+        <div class="profile-header">
+          <div class="profile-avatar-frame">
+            @if (p.avatarUrl) {
+              <img [src]="'assets/profile-pics/' + p.avatarUrl" class="profile-avatar-img" [alt]="'profile.avatarAlt' | translate">
+            } @else {
+              <div class="profile-avatar-placeholder">{{ p.username[0] }}</div>
+            }
+            <span class="profile-status-badge" [title]="'profile.online' | translate"></span>
+          </div>
+          <div class="profile-rank-area" [class]="'profile-rank-area rank-' + (p.rank | lowercase)">
+            <span class="profile-rank-icon">{{ p.rankIcon }}</span>
+            <span class="profile-rank-name">{{ p.rank }}</span>
+          </div>
+        </div>
+
+        <h3 class="profile-username">{{ p.username }}</h3>
+
+        <div class="profile-stats-grid">
+          <div class="profile-stat">
+            <span class="profile-stat-value">{{ p.totalGames }}</span>
+            <span class="profile-stat-label">{{ 'profile.totalGames' | translate }}</span>
+          </div>
+          <div class="profile-stat win">
+            <span class="profile-stat-value">{{ p.wins }}</span>
+            <span class="profile-stat-label">{{ 'profile.wins' | translate }}</span>
+          </div>
+          <div class="profile-stat loss">
+            <span class="profile-stat-value">{{ p.losses }}</span>
+            <span class="profile-stat-label">{{ 'profile.losses' | translate }}</span>
+          </div>
+          <div class="profile-stat">
+            <span class="profile-stat-value">{{ p.winRate }}%</span>
+            <span class="profile-stat-label">{{ 'profile.winRate' | translate }}</span>
+          </div>
+        </div>
+
+        <div class="profile-actions">
+          <button class="profile-btn profile-btn-secondary" tabindex="0" (click)="startEdit()">{{ 'profile.editProfile' | translate }}</button>
+        </div>
+      </div>
+    }
+  } @else {
+    <div class="profile-empty">
+      <p>{{ 'profile.noData' | translate }}</p>
+    </div>
+  }
+</div>

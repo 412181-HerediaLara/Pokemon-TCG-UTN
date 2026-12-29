@@ -1,0 +1,29 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Spring Boot (BE)",
+      "request": "launch",
+      "mainClass": "ar.edu.utn.frc.tup.piii.Application",
+      "projectName": "tpi-pokemon",
+      "args": "",
+      "vmArgs": "-Dspring.profiles.active=local",
+      "cwd": "${workspaceFolder}/BE"
+    },
+    {
+      "type": "chrome",
+      "request": "launch",
+      "name": "Angular (FE)",
+      "url": "http://localhost:4200",
+      "webRoot": "${workspaceFolder}/FE",
+      "preLaunchTask": "npm: start"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Full Stack",
+      "configurations": ["Spring Boot (BE)", "Angular (FE)"]
+    }
+  ]
+}

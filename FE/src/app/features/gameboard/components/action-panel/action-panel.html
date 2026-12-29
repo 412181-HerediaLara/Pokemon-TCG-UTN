@@ -1,0 +1,59 @@
+<div class="action-panel">
+  <button class="ap-btn"
+          [disabled]="isDrawDisabled()"
+          [title]="drawTooltip()"
+          (click)="onDrawCard()">
+    🃏 Robar
+  </button>
+
+  <button class="ap-btn"
+          [disabled]="isEnergyDisabled()"
+          [title]="energyTooltip()"
+          (click)="onAttachEnergy()">
+    ⚡ Energía
+  </button>
+
+  <button class="ap-btn"
+          [disabled]="isEvolveDisabled()"
+          [title]="evolveTooltip()"
+          (click)="onEvolve()">
+    Evolucionar
+  </button>
+
+  <button class="ap-btn"
+          [disabled]="isTrainerDisabled()"
+          [title]="trainerTooltip()"
+          (click)="onPlayTrainer()">
+    Trainer
+  </button>
+
+  <button class="ap-btn"
+          [disabled]="isRetreatDisabled()"
+          [title]="retreatTooltip()"
+          (click)="onRetreat()">
+    ↩ Retirar
+  </button>
+
+  @if (activePokemonAbilities().length > 0) {
+    <button class="ap-btn"
+            [disabled]="isAbilityDisabled()"
+            [title]="abilityTooltip()"
+            (click)="onUseAbility()">
+      Habilidad
+    </button>
+  }
+
+  <button class="ap-btn ap-attack"
+          [disabled]="isAttackDisabled()"
+          [title]="attackTooltip()"
+          (click)="onAttack()">
+    ⚔ Atacar
+  </button>
+
+  <button class="ap-btn ap-end"
+          [disabled]="isEndTurnDisabled()"
+          [title]="endTurnTooltip()"
+          (click)="onEndTurn()">
+    ⏭ Fin de turno
+  </button>
+</div>

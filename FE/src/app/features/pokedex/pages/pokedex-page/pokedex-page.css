@@ -1,0 +1,1389 @@
+:host {
+  --bg-color: #CCC;
+  --main-color: #dc0a2d;
+  --main-color-dark: #D1092B;
+  --secondary-color: #89061c;
+  --gray: #dedede;
+  --gray-secondary: #848585;
+  --blue-main: #28aafd;
+  --blue-secondary: #035175;
+  --black-main: #00312b;
+  --black-secondary: #000910;
+  --transparent: rgba(117, 190, 218, 0.5);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: transparent;
+  font-family: Inconsolata, monospace;
+  font-size: 12px;
+  overflow: hidden;
+  user-select: none;
+}
+
+:host::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: url('/assets/background/pokedex-background.jpg') center/cover no-repeat;
+  filter: blur(8px);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+:host(.mobile) {
+  background: #1a1a2e;
+  overflow-y: auto;
+}
+
+p { margin-top: 8px; }
+ul { margin-top: 5px; padding-left: 15px; }
+a { width: 100%; height: 100%; }
+
+/* ─── Transition overlay ─── */
+.transition-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  visibility: hidden;
+}
+.transition-overlay.active {
+  visibility: visible;
+  pointer-events: auto;
+}
+.transition-bg {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.8);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.active .transition-bg {
+  opacity: 1;
+}
+
+/* ─── Scene 3D ─── */
+.scene {
+  perspective: 3000px;
+  perspective-origin: 300px 500px;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* ─── 3D groups ─── */
+.group-3d {
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+/* ─── Mobile part (lid) ─── */
+.mobile-lid {
+  transition: transform 2s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-origin: 300px 0px 7px;
+}
+
+/* ─── Pokedex 3D model ─── */
+.pokedex {
+  transform: rotateX(60deg) rotateZ(70deg) translateZ(0px) translateX(50px) translateY(-200px);
+  height: 100%;
+  width: 280px;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 2s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-origin: 140px 0px 0px;
+}
+
+/* ─── Main body faces ─── */
+.main-body__face { position: absolute; }
+.main-body__face--front  { transform: rotateY(  0deg) translateZ( 12.5px); background-color: var(--secondary-color); width: 280px; height: 470px; }
+.main-body__face--right  { transform: rotateY( 90deg) translateZ(267.5px); background-color: var(--secondary-color); width: 25px; height: 470px; }
+.main-body__face--back   { transform: rotateY(180deg) translateZ( 12.5px); background-color: var(--secondary-color); width: 280px; height: 470px; }
+.main-body__face--left   { transform: rotateY(-90deg) translateZ( 12.5px); background-color: var(--secondary-color); width: 25px; height: 470px; }
+.main-body__face--bottom { transform: rotateX(-90deg) translateZ(457.5px); background-color: var(--secondary-color); width: 280px; height: 25px; }
+.main-body__face--top    { transform: rotateX( 90deg) translateZ(20px) translateY(8px); background-color: var(--secondary-color); width: 320px; height: 40px; }
+
+/* ─── Hinge faces ─── */
+.hinge__face { position: absolute; }
+.hinge__face--top         { transform: rotateX( 90deg) translateZ(-30px) translateX(280px) translateY(7.57px); background-color: var(--secondary-color); width: 40px; height: 40px; clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%); }
+.hinge__face--bottom      { transform: rotateX(-90deg) translateZ(450px) translateX(280px) translateY(-7.5px); background-color: var(--secondary-color); width: 40px; height: 40px; clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%); }
+.hinge__face--front       { transform: rotateY(0deg) translateZ(27.5px) translateX(292px) translateY(50px); background-color: var(--main-color); width: 16.57px; height: 420px; }
+.hinge__face--front-right { transform: rotateY(45deg) translateZ(231.5px) translateX(201px) translateY(50px); background-color: var(--main-color); width: 16.57px; height: 420px; }
+.hinge__face--front-left  { transform: rotateY(-45deg) translateZ(-181px) translateX(211.5px) translateY(50px); background-color: var(--secondary-color); width: 16.57px; height: 420px; }
+.hinge__face--right       { transform: rotateY(90deg) translateZ(311.3px) translateX(-8px) translateY(50px); background-color: var(--main-color); width: 16.57px; height: 420px; }
+.hinge__face--left        { transform: rotateY(-90deg) translateZ(-272px) translateX(8px) translateY(50px); background-color: var(--secondary-color); width: 16.57px; height: 420px; }
+.hinge__face--back        { transform: rotateY(180deg) translateZ(12.5px) translateX(-292px) translateY(50px); background-color: var(--secondary-color); width: 16.57px; height: 420px; }
+.hinge__face--back-right  { transform: rotateY(130deg) translateZ(238.1px) translateX(-192px) translateY(50px); background-color: var(--secondary-color); width: 16.57px; height: 420px; }
+.hinge__face--back-left   { transform: rotateY(-133deg) translateZ(-198.9px) translateX(-194px) translateY(50px); background-color: var(--secondary-color); width: 16.57px; height: 420px; }
+
+/* ─── Top casing faces ─── */
+.top-casing__face { position: absolute; }
+.top-casing__face--front         { transform: rotateY(0deg) translateZ(27.5px); background-color: #D1092B; width: 320px; height: 100px; clip-path: polygon(34% 100%, 50% 50%, 100% 50%, 100% 0, 0 0, 0 100%); }
+.top-casing__face--left          { transform: rotateY(-90deg) translateZ(7.3px) translateX(20.4px); background-color: var(--secondary-color); width: 15px; height: 100px; }
+.top-casing__face--right         { transform: rotateY(90deg) translateZ(300px) translateX(-7px); background-color: var(--secondary-color); width: 40px; height: 50px; }
+.top-casing__face--back          { transform: rotateY(180deg) translateZ(12.5px) translateX(-279.8px); background-color: var(--secondary-color); width: 40px; height: 50px; }
+.top-casing__face--bottom-right  { transform: rotateX(90deg) translateZ(-30px) translateY(8px) translateX(159px); background-color: var(--secondary-color); width: 161.3px; height: 40px; }
+.top-casing__face--bottom-center { transform: rotateX(90deg) rotateY(-45deg) translateZ(-117px) translateY(20px) translateX(21.4px); background-color: var(--secondary-color); width: 72px; height: 15px; }
+.top-casing__face--bottom-left   { transform: rotateX(90deg) translateZ(-92.5px) translateY(20px) translateX(0px); background-color: var(--secondary-color); width: 109px; height: 15px; }
+
+/* ─── Blue lamp ─── */
+.blue-lamp__face { position: absolute; }
+.blue-lamp__face--front        { transform: translateX(42px) translateY(42px) translateZ(42.5px) rotateY(0deg); background-color: var(--blue-main); width: 20px; height: 20px; }
+.blue-lamp__face--top          { transform: translateX(42px) translateY(24px) translateZ(35px) rotateY(0deg) rotateX(45deg) rotateZ(180deg); background: linear-gradient(var(--blue-main), var(--blue-secondary)); width: 20px; height: 21.21px; }
+.blue-lamp__face--bottom       { transform: translateX(42px) translateY(58.9px) translateZ(35px) rotateY(180deg) rotateX(45deg); background: linear-gradient(var(--blue-main), var(--blue-secondary)); width: 20px; height: 21.21px; }
+.blue-lamp__face--left         { transform: translateX(24.5px) translateY(41.5px) translateZ(35px) rotateZ(-90deg) rotateX(45deg) rotateZ(180deg); background: linear-gradient(var(--blue-main), var(--blue-secondary)); width: 20px; height: 21.21px; }
+.blue-lamp__face--right        { transform: translateX(59.5px) translateY(41.5px) translateZ(35px) rotateZ(90deg) rotateX(45deg) rotateZ(180deg); background: linear-gradient(var(--blue-main), var(--blue-secondary)); width: 20px; height: 21.21px; }
+.blue-lamp__face--top-left     { transform: translateX(27.8px) translateY(29.2px) translateZ(35px) rotateX(-90deg) rotateY(45deg) rotateX(-35deg); background: linear-gradient(var(--blue-main), var(--blue-secondary)); width: 21.21px; height: 18.4px; clip-path: polygon(50% 0%, 0% 100%, 100% 100%); }
+.blue-lamp__face--top-right    { transform: translateX(55px) translateY(29.2px) translateZ(35px) rotateX(-90deg) rotateY(-45deg) rotateX(-35deg); background: linear-gradient(var(--blue-main), var(--blue-secondary)); width: 21.21px; height: 18.4px; clip-path: polygon(50% 0%, 0% 100%, 100% 100%); }
+.blue-lamp__face--bottom-left  { transform: translateX(27.8px) translateY(56.6px) translateZ(35px) rotateX(-90deg) rotateY(135deg) rotateX(-35deg); background: linear-gradient(var(--blue-main), var(--blue-secondary)); width: 21.21px; height: 18.4px; clip-path: polygon(50% 0%, 0% 100%, 100% 100%); }
+.blue-lamp__face--bottom-right { transform: translateX(55px) translateY(56.6px) translateZ(35px) rotateX(-90deg) rotateY(-135deg) rotateX(-35deg); background: linear-gradient(var(--blue-main), var(--blue-secondary)); width: 21.21px; height: 18.4px; clip-path: polygon(50% 0%, 0% 100%, 100% 100%); }
+
+/* ─── Lid faces ─── */
+.secondary-lid__face { position: absolute; }
+.secondary-lid__face--front      { transform: rotateY(0deg) translateZ(27.5px) translateY(52px); background-color: var(--main-color); width: 289px; height: 418px; clip-path: polygon(0 100%, 0 12%, 38% 12%, 55.5% 0, 100% 0, 100% 100%); }
+.secondary-lid__face--back       { transform: rotateY(180deg) translateZ(-15px) translateY(52px); background-color: var(--secondary-color); width: 289px; height: 418px; clip-path: polygon(0 0, 0 100%, 100% 100%, 100% 12%, 62% 12%, 44% 0); }
+.secondary-lid__face--right      { transform: rotateY(90deg) translateZ(281px) translateX(-21px) translateY(52px); background-color: var(--secondary-color); width: 14px; height: 418px; }
+.secondary-lid__face--left       { transform: rotateY(-90deg) translateZ(7px) translateX(21px) translateY(102px); background-color: var(--secondary-color); width: 14px; height: 368px; }
+.secondary-lid__face--bottom     { transform: rotateX(-90deg) translateY(-20.5px) translateZ(462.5px); background-color: var(--secondary-color); width: 289px; height: 14px; }
+.secondary-lid__face--top-right  { transform: rotateX(90deg) translateZ(-45.6px) translateY(20px) translateX(160px); background-color: var(--secondary-color); width: 129px; height: 14px; }
+.secondary-lid__face--top-left   { transform: rotateX(90deg) translateZ(-95px) translateY(20px) translateX(0px); background-color: var(--secondary-color); width: 111px; height: 15px; }
+.secondary-lid__face--top-center { transform: rotateX(90deg) rotateY(-45deg) translateZ(-120px) translateY(20px) translateX(21.4px); background-color: var(--secondary-color); width: 71px; height: 15px; }
+
+/* ─── White bezel faces ─── */
+.white-bezel__face { position: absolute; }
+.white-bezel__face--front        { transform: rotateY(0deg) translateX(30px) translateY(130px) translateZ(24px); background-color: var(--gray-secondary); width: 215px; height: 220px; clip-path: polygon(0 0, 100% 0, 100% 100%, 15% 100%, 0 85%); }
+.white-bezel__face--left         { transform: rotateY(90deg) translateX(-18px) translateY(130px) translateZ(26px); background-color: var(--gray-secondary); width: 10px; height: 180px; }
+.white-bezel__face--right        { transform: rotateY(90deg) translateX(-18px) translateY(129.5px) translateZ(240px); background-color: var(--gray-secondary); width: 10px; height: 220px; }
+.white-bezel__face--top          { transform: rotateY(90deg) rotateX(90deg) translateX(-18px) translateY(133px) translateZ(-22.5px); background-color: var(--gray-secondary); width: 10px; height: 215px; }
+.white-bezel__face--bottom       { transform: rotateY(90deg) rotateX(90deg) translateX(-18px) translateY(149px) translateZ(-267px); background-color: var(--gray-secondary); width: 10px; height: 183px; }
+.white-bezel__face--bottom-right { transform: rotateY(90deg) translateX(-18px) translateY(284px) translateZ(42px) rotateX(48.5deg); background-color: var(--gray-secondary); width: 10px; height: 42.5px; }
+
+/* ─── Black button ─── */
+.btn-black__face { position: absolute; cursor: pointer; }
+.btn-black__face--front        { transform: translateX(31px) translateY(130px) translateZ(14.5px); width: 35px; height: 35px; background-color: var(--black-main); clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%); }
+.btn-black__face--right        { transform: rotateY(90deg) translateX(-10px) translateY(141px) translateZ(60.5px); width: 10px; height: 14px; background-color: var(--black-secondary); }
+.btn-black__face--left         { transform: rotateY(90deg) translateX(-10px) translateY(140.5px) translateZ(26px); width: 10px; height: 14px; background-color: var(--black-secondary); }
+.btn-black__face--top          { transform: rotateY(90deg) translateX(-10px) rotateX(90deg) translateY(43.5px) translateZ(-123px); width: 10px; height: 14px; background-color: var(--black-secondary); }
+.btn-black__face--top-right    { transform: rotateY(90deg) translateX(-10px) translateY(127.5px) translateZ(55px) rotateX(45deg); width: 10px; height: 15px; background-color: var(--black-secondary); }
+.btn-black__face--top-left     { transform: rotateY(90deg) translateX(-10px) translateY(127.5px) translateZ(31.5px) rotateX(-45deg); width: 10px; height: 15px; background-color: var(--black-secondary); }
+.btn-black__face--bottom       { transform: rotateY(90deg) translateX(-10px) rotateX(90deg) translateY(43.5px) translateZ(-158px); width: 10px; height: 14px; background-color: var(--black-secondary); }
+.btn-black__face--bottom-right { transform: rotateY(90deg) translateX(-10px) translateY(152.5px) translateZ(55px) rotateX(-45deg); width: 10px; height: 15px; background-color: var(--black-secondary); }
+.btn-black__face--bottom-left  { transform: rotateY(90deg) translateX(-10px) translateY(152.5px) translateZ(31.5px) rotateX(45deg); width: 10px; height: 15px; background-color: var(--black-secondary); }
+.btn-black { transform: translateY(245px) translateX(-10px) translateZ(8px); }
+
+/* ─── Joystick ─── */
+.joystick__face { position: absolute; }
+.joystick__face--front       { transform: rotateY(0deg) translateZ(23px) translateX(185px) translateY(375px); background-color: var(--black-main); width: 75px; height: 75px; clip-path: polygon(35% 0, 65% 0, 65% 35%, 100% 35%, 100% 65%, 65% 65%, 65% 100%, 35% 100%, 35% 65%, 0 65%, 0 35%, 35% 35%); }
+.joystick__face--left        { transform: rotateY(90deg) translateX(-18px) translateY(375px) translateZ(206.5px); background-color: var(--black-secondary); width: 10px; height: 75px; }
+.joystick__face--right       { transform: rotateY(90deg) translateX(-18px) translateY(375px) translateZ(228px); background-color: var(--black-secondary); width: 10px; height: 75px; }
+.joystick__face--top         { transform: rotateY(90deg) rotateX(90deg) translateX(0px) translateY(243px) translateZ(-339px); background-color: var(--black-secondary); width: 10px; height: 75px; }
+.joystick__face--bottom      { transform: rotateY(90deg) rotateX(90deg) translateX(0px) translateY(243px) translateZ(-361px); background-color: var(--black-secondary); width: 10px; height: 75px; }
+.joystick__face--left-bord   { transform: rotateY(90deg) translateX(-18px) translateY(400px) translateZ(180px); background-color: var(--black-secondary); width: 10px; height: 22px; }
+.joystick__face--right-bord  { transform: rotateY(90deg) translateX(-18px) translateY(400px) translateZ(255px); background-color: var(--black-secondary); width: 10px; height: 22px; }
+.joystick__face--top-bord    { transform: rotateY(90deg) rotateX(90deg) translateX(0px) translateY(242px) translateZ(-339px); background-color: var(--black-secondary); width: 10px; height: 22px; }
+.joystick__face--bottom-bord { transform: rotateY(90deg) rotateX(90deg) translateX(0px) translateY(242px) translateZ(-414px); background-color: var(--black-secondary); width: 10px; height: 22px; }
+
+/* ─── Interior button row ─── */
+.blue-button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 8px 12px 4px;
+  justify-content: center;
+}
+.blue-button-row .btn-square {
+  width: 32px; height: 28px;
+  border-radius: 2px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0.5px solid;
+  box-sizing: border-box;
+  transition: transform 0.1s;
+}
+.blue-button-row .btn-square.pressed {
+  transform: scale(0.9);
+}
+.blue-button-row .btn-square img {
+  width: 18px; height: 18px;
+  filter: brightness(0) invert(1);
+}
+.blue-button-row .btn-blue {
+  background-color: var(--blue-main);
+  border-color: var(--blue-secondary);
+}
+.blue-button-row .btn-white {
+  background-color: var(--gray);
+  border-color: var(--gray-secondary);
+}
+
+/* ─── Mobile physical controls (hidden on desktop) ─── */
+.mobile-physical-controls {
+  display: none;
+}
+
+/* ─── Detail elements ─── */
+
+/* Top casing LEDs */
+.top-casing__face--front .gris {
+  border-radius: 50%;
+  height: 70px; width: 70px;
+  background-color: var(--gray);
+  margin-left: 15px; margin-top: 15px;
+  border: 2px solid var(--secondary-color);
+}
+.top-casing__face--front .rouge {
+  border-radius: 50%;
+  height: 10px; width: 10px;
+  background-image: url("https://raw.githubusercontent.com/geoffroy-luchez/Pokedex-CSS/main/images/led_rouge.png");
+  margin-left: 10px; margin-top: 20px;
+  border: 1px solid var(--secondary-color);
+}
+.top-casing__face--front .jaune {
+  border-radius: 50%;
+  height: 10px; width: 10px;
+  background-image: url("https://raw.githubusercontent.com/geoffroy-luchez/Pokedex-CSS/main/images/led_jaune.png");
+  margin-left: 15px; margin-top: 20px;
+  border: 1px solid var(--secondary-color);
+}
+.top-casing__face--front .vert {
+  border-radius: 50%;
+  height: 10px; width: 10px;
+  background-image: url("https://raw.githubusercontent.com/geoffroy-luchez/Pokedex-CSS/main/images/led_verte.png");
+  margin-left: 10px; margin-top: 20px;
+  border: 1px solid var(--secondary-color);
+}
+
+/* Lid exterior */
+.secondary-lid__face--front .triangle {
+  flex-basis: 100%;
+  clip-path: polygon(0 0, 0 100%, 100% 50%);
+  background-color: #ffc300;
+  width: 24px; height: 44px;
+  margin-top: 200px; margin-left: 10px;
+}
+.secondary-lid__face--front .bevel {
+  width: 150px; height: 10px;
+  margin-top: 120px;
+  border-radius: 7.5px;
+  border: 1px solid var(--secondary-color);
+}
+
+/* Lid interior relief */
+.secondary-lid__face--back .bevel {
+  background-color: var(--secondary-color);
+  width: 268px; height: 425px;
+  margin-top: 5px; margin-left: 13px;
+  clip-path: polygon(0 0, 42% 0, 60% 12%, 100% 12%, 100% 100%, 0 100%);
+  padding: 2px;
+}
+.secondary-lid__face--back .bevel .inner-bevel {
+  background-color: var(--secondary-color);
+  width: 268px; height: 425px;
+  clip-path: polygon(0 0, 42% 0, 60% 12%, 100% 12%, 100% 100%, 0 100%);
+  display: flex;
+}
+
+/* Main body interior relief */
+.main-body__face--front .bevel {
+  background-color: var(--secondary-color);
+  width: 265px; height: 405px;
+  margin-top: 55px; margin-left: 5px;
+  clip-path: polygon(0 100%, 0 12.5%, 39% 12.5%, 58% 0, 100% 0, 100% 100%);
+  padding: 2px;
+}
+.main-body__face--front .bevel .inner-bevel {
+  background-color: var(--secondary-color);
+  width: 265px; height: 405px;
+  clip-path: polygon(0 100%, 0 12.5%, 39% 12.5%, 58% 0, 100% 0, 100% 100%);
+  display: flex;
+}
+.main-body__face--front .container {
+  margin-top: 285px;
+  margin-left: 70px;
+}
+.secondary-lid__face--back .container {
+  margin-top: 15px;
+  margin-right: 23px;
+  display: flex;
+  align-items: flex-end;
+}
+.white-bezel__face--front .container {
+  justify-content: space-between;
+  margin-left: 30px;
+  margin-right: 30px;
+}
+
+/* LEDs */
+.main-body__face--front .led-rouge {
+  background-color: #cc0000;
+  height: 5px;
+  width: 35px;
+  border: 1px solid var(--secondary-color);
+  border-radius: 5px;
+}
+.main-body__face--front .led-rouge.powered {
+  background-color: #ff9999;
+  box-shadow: inset #006 0 -0.1px 2px, #ff9999 0 2px 10px;
+}
+.main-body__face--front .led-bleue {
+  background-color: #048ac8;
+  height: 5px;
+  width: 35px;
+  border: 1px solid var(--secondary-color);
+  margin-left: 20px;
+  border-radius: 5px;
+}
+.main-body__face--front .led-bleue.powered {
+  background-color: #b4e6fd;
+  box-shadow: inset #006 0 -0.1px 1.5px, #b4e6fd 0 2px 10px;
+}
+
+/* Interior detail elements */
+.secondary-lid__face--back .black-thing {
+  background-color: var(--black-secondary);
+  height: 5px;
+  width: 35px;
+  border: 1px solid var(--secondary-color);
+  margin-left: 5px;
+  border-radius: 5px;
+}
+.secondary-lid__face--back .led-yellow {
+  height: 25px;
+  width: 25px;
+  border: 1px solid var(--secondary-color);
+  margin-top: 30px;
+  border-radius: 50%;
+  background-image: url("https://raw.githubusercontent.com/geoffroy-luchez/Pokedex-CSS/main/images/led_jaune.png");
+  background-size: 100%;
+}
+.white-bezel__face--front .led-rouge {
+  background-color: #cc0000;
+  height: 6px;
+  width: 6px;
+  border-radius: 50%;
+  margin: 11px;
+  border: 1px solid var(--secondary-color);
+}
+.white-bezel__face--front .led-red {
+  background-color: #cc0000;
+  height: 12px;
+  width: 12px;
+  border-radius: 50%;
+  margin: 8px;
+  border: 1px solid var(--secondary-color);
+}
+.white-bezel__face--front .row {
+  background-color: black;
+  height: 1px;
+  width: 19px;
+  margin-top: 5px;
+  box-shadow: 0px 0px 4px 0.1px rgba(0, 0, 0, 0.5);
+}
+
+/* ─── Screens ─── */
+.white-bezel__face--front .ecran {
+  box-shadow: inset 0 0 1rem black;
+  filter: grayscale(100%);
+  overflow-y: auto;
+  height: 160px; width: 175px;
+  margin-top: 0px; margin-left: 20px;
+  background-color: #232323;
+  border-radius: 5px;
+}
+.secondary-lid__face--back .ecran {
+  box-shadow: inset 0 0 1rem black;
+  overflow-y: auto;
+  height: 230px; width: 230px;
+  margin-top: 10px; margin-left: 15px;
+  padding: 10px;
+  background-color: #232323;
+  border-radius: 5px;
+  box-sizing: border-box;
+}
+.secondary-lid__face--back .petit-ecran {
+  box-shadow: inset 0 0 1rem black;
+  filter: grayscale(100%);
+  overflow: hidden;
+  height: 30px; width: 88px;
+  margin-top: 10px; margin-left: 27px;
+  background-color: #232323;
+  border-radius: 5px;
+}
+.main-body__face--front .green-screen {
+  box-shadow: inset 0 0 0.6rem #101010;
+  overflow: hidden;
+  height: 50px; width: 80px;
+  margin-top: 20px;
+  background-color: #51ae5f;
+  border-radius: 5px;
+}
+.main-screen, .main-screen > div { height: 100%; }
+.ecran, .petit-ecran, .green-screen { color: white; font-family: Inconsolata, monospace; }
+.ecran > *, .petit-ecran > *, .green-screen > * { margin-left: 7px; margin-right: 7px; }
+.secondary-screen img { margin-left: 5px; height: 15px; position: absolute; filter: brightness(0) invert(1); }
+
+/* ─── Loading ─── */
+.chargement > div {
+  animation: tourne 1s linear infinite;
+  height: 30px; width: 30px;
+  filter: brightness(0) invert(1);
+  background-image: url("https://raw.githubusercontent.com/geoffroy-luchez/Pokedex-CSS/main/images/svg/load.svg");
+  background-size: cover;
+}
+
+/* ─── Screen content ─── */
+.loading-bar {
+  height: 20px;
+  width: calc(100% - 8px);
+  border: 1px solid white;
+}
+.loading-bar > div {
+  background-color: white;
+  width: 0%;
+  height: 100%;
+  animation: elargissement 5.5s linear forwards;
+}
+.progress-lines {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  animation: rows 5.5s linear forwards;
+}
+.main-menu__titre p { margin-bottom: 4px; }
+.main-menu__titre { border-bottom: 1px solid white; }
+.main-menu__container { margin-top: 5px; }
+.main-menu__row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 4px;
+  background-color: red;
+  height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.main-menu__row div { margin-left: 5px; font-size: 10px; }
+.main-menu__row.active {
+  margin-bottom: 4px;
+  background-color: yellow;
+  color: blue;
+  height: 20px;
+}
+.main-menu__row.disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.secondary-screen__touches p { margin-bottom: 0px; }
+.secondary-screen__stats > .grille {
+  display: grid;
+  grid-template-columns: 33% 33% 33%;
+}
+.secondary-screen__stats > p { text-transform: uppercase; }
+
+/* ─── Joystick interactive zones ─── */
+.joystick__face--front .joystick-clickable--top {
+  position: absolute;
+  height: 25px; width: 25px; margin-top: 0px; margin-left: 25px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.joystick__face--front .joystick-clickable--bottom {
+  position: absolute;
+  height: 25px; width: 25px; margin-top: 50px; margin-left: 25px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.joystick__face--front .joystick-clickable--left {
+  position: absolute;
+  height: 25px; width: 25px; margin-top: 25px; margin-left: 0px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.joystick__face--front .joystick-clickable--right {
+  position: absolute;
+  height: 25px; width: 25px; margin-top: 25px; margin-left: 50px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+/* ─── Hover effects ─── */
+.joystick__face > div { display: flex; align-items: center; justify-content: center; }
+.joystick__face > div:hover > div {
+  border-radius: 50%;
+  background-color: white;
+  box-shadow: 0px 0px 10px 2px white;
+}
+.btn-black__face--front { display: flex; align-items: center; justify-content: center; }
+.btn-black:hover .btn-black__face--front div {
+  border-radius: 50%;
+  background-color: white;
+  box-shadow: 0px 0px 10px 2px white;
+}
+
+/* ─── Animations ─── */
+@keyframes tourne {
+  0% {}
+  100% { -webkit-transform: rotateZ(360deg); }
+}
+@keyframes elargissement {
+  0% { width: 0%; }
+  100% { width: 100%; }
+}
+@keyframes rows {
+  0% { -webkit-line-clamp: 1; }
+  100% { -webkit-line-clamp: 4; }
+}
+@keyframes apparition {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* ─── Open lid ─── */
+.pokedex.open .mobile-lid { transform: rotateY(150deg); }
+.pokedex.open .hinge__face--left,
+.pokedex.open .hinge__face--back,
+.pokedex.open .hinge__face--back-left,
+.pokedex.open .hinge__face--back-right { background-color: var(--main-color-dark); }
+.pokedex.open .white-bezel__face--front { background-color: var(--gray); }
+.pokedex.open .main-body__face--front,
+.pokedex.open .secondary-lid__face--back,
+.pokedex.open .secondary-lid__face--back .bevel .inner-bevel,
+.pokedex.open .main-body__face--front .bevel .inner-bevel { background-color: var(--main-color); }
+.pokedex.open { transform: translateY(-200px) translateZ(200px) translateX(-160px) rotateY(30deg) rotateX(10deg) rotateZ(0deg); }
+.pokedex.open .main-body__face--back { box-shadow: none; }
+
+/* ─── Camera angles ─── */
+.pokedex.open-left { transform: translateY(-200px) translateZ(200px) translateX(-160px) rotateY(50deg) rotateX(10deg) rotateZ(0deg); }
+.pokedex.open-right { transform: translateY(-200px) translateZ(200px) translateX(-90px) rotateY(-20deg) rotateX(10deg) rotateZ(0deg); }
+
+/* ─── Joytick angle ─── */
+.joystick.joystick-angle-top    { transform-origin: 0px 430px 0px; transform: rotateX(5deg); }
+.joystick.joystick-angle-bottom { transform-origin: 0px 355px 0px; transform: rotateX(-5deg); }
+.joystick.joystick-angle-left   { transform-origin: 258px 0px 0px; transform: rotateY(-5deg); }
+.joystick.joystick-angle-right  { transform-origin: 183px 0px 0px; transform: rotateY(5deg); }
+
+/* ─── Button pressed ─── */
+.btn-black .btn-pressed { transform: translateZ(-7px); }
+
+/* ─── Flexbox utilities ─── */
+.flex-center { display: flex; align-items: center; justify-content: center; }
+.flex-left { display: flex; align-items: center; justify-content: flex-start; }
+.flex-col { display: flex; flex-direction: column; }
+.flex-row { display: flex; flex-direction: row; }
+.row { display: flex; justify-content: center; flex-direction: row; }
+
+/* ─── Language Popup ─── */
+.popup {
+  position: fixed;
+  left: 0; top: 0;
+  z-index: 1000;
+  height: 100%; width: 100%;
+  background: rgba(0,0,0,0.6);
+}
+.popup > .box {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 400px;
+  max-height: 80vh;
+  background-color: #1a1a2e;
+  border: 1px solid rgba(197,198,199,0.2);
+  border-radius: 15px;
+  padding: 10px;
+  display: grid;
+  grid-template-columns: 100%;
+  grid-template-rows: auto 1fr;
+  color: #eee;
+}
+.popup > .box > .box-header {
+  display: grid;
+  grid-template-columns: 1fr 50px;
+  border-bottom: 1px solid rgba(197,198,199,0.15);
+  padding-bottom: 10px;
+}
+.popup > .box > .box-header h2 {
+  margin: 0;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #66FCF1;
+}
+.popup > .box > .box-content {
+  padding: 20px;
+  overflow-y: auto;
+}
+.popup > .box > .box-content * { text-decoration: none; color: #eee; }
+.popup > .box > .box-header img { height: 25px; cursor: pointer; filter: brightness(0) invert(1); }
+.popup > .box > .box-header img:hover { height: 30px; }
+
+.language-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(197,198,199,0.1);
+  cursor: pointer;
+  transition: all 0.15s;
+  margin-bottom: 8px;
+  font-family: 'Inter', sans-serif;
+}
+.language-item:hover {
+  background: rgba(69,162,158,0.15);
+  border-color: rgba(69,162,158,0.3);
+}
+.lang-flag { font-size: 1.5rem; }
+.lang-name { font-weight: 600; }
+
+/* ─── Responsive: Tablet ─── */
+@media (max-width: 1024px) {
+  .scene {
+    perspective: 2000px;
+    perspective-origin: 50% 50%;
+  }
+  .pokedex {
+    transform: rotateX(50deg) rotateZ(60deg) translateZ(0px) translateX(20px) translateY(-100px);
+  }
+  .pokedex.open {
+    transform: translateY(-100px) translateZ(100px) translateX(-100px) rotateY(30deg) rotateX(10deg) rotateZ(0deg);
+  }
+  .pokedex.open-left {
+    transform: translateY(-100px) translateZ(100px) translateX(-100px) rotateY(50deg) rotateX(10deg) rotateZ(0deg);
+  }
+  .pokedex.open-right {
+    transform: translateY(-100px) translateZ(100px) translateX(-50px) rotateY(-20deg) rotateX(10deg) rotateZ(0deg);
+  }
+}
+
+/* ─── Responsive: Smartphone (flattened) ─── */
+@media (max-width: 768px) {
+  :host {
+    --mobile-screen-bg: #1e2127;
+    --mobile-screen-border: rgba(255, 255, 255, 0.08);
+    --mobile-text-main: #f5f7fb;
+    --mobile-text-muted: #aeb6c5;
+    --mobile-action-blue: #2a9ef0;
+    --mobile-action-blue-border: #1e6faa;
+  }
+  :host {
+    background: #1a1a2e;
+    overflow: hidden;
+    align-items: center;
+    justify-content: center;
+    height: 100dvh;
+    min-height: 100dvh;
+    padding: clamp(0.4rem, 1.8dvh, 1rem) clamp(0.35rem, 2vw, 0.9rem);
+    box-sizing: border-box;
+  }
+  .scene {
+    all: unset;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    padding: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  .pokedex,
+  .pokedex.open,
+  .pokedex.open-left,
+  .pokedex.open-right {
+    all: unset;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: min(500px, 100%);
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    position: relative;
+    transform-style: flat;
+    box-sizing: border-box;
+    gap: clamp(0.25rem, 0.9dvh, 0.55rem);
+    overflow: hidden;
+  }
+  .main-body__face,
+  .secondary-lid__face,
+  .white-bezel__face,
+  .top-casing__face,
+  .blue-lamp__face,
+  .hinge__face,
+  .btn-black__face,
+  .joystick__face,
+  .square-btn__face {
+    all: unset;
+  }
+  .main-body__face--front {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0.75rem;
+    background: var(--main-color);
+    border-radius: 12px 12px 0 0;
+    padding: 0.75rem;
+    width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  .top-casing__face--front {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: clamp(52px, 10dvh, 78px);
+    padding: clamp(0.35rem, 0.9dvh, 0.6rem) clamp(0.45rem, 1.5vw, 0.75rem);
+    border-radius: 12px;
+    background: linear-gradient(180deg, #e22e48 0%, #c40c2e 100%);
+    box-sizing: border-box;
+    order: 1;
+  }
+  .top-casing__face--front .flex-row {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .top-casing__face--front .gris {
+    height: clamp(34px, 6.5dvh, 48px);
+    width: clamp(34px, 6.5dvh, 48px);
+    margin: 0;
+    border: 2px solid #11344a;
+    background: radial-gradient(circle at 30% 30%, #85d4ff 0%, #3aa8e9 45%, #0a4f78 100%);
+    box-shadow: inset 0 0 0 3px #d4ecff;
+  }
+  .top-casing__face--front .jaune,
+  .top-casing__face--front .rouge,
+  .top-casing__face--front .vert {
+    margin: 0;
+    height: 10px;
+    width: 10px;
+  }
+  .main-body__face--front .bevel,
+  .main-body__face--front .bevel .inner-bevel {
+    all: unset;
+    display: flex;
+    gap: 0.5rem;
+  }
+  .main-body__face--front .container {
+    all: unset;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .main-body__face--front .green-screen {
+    height: 24px;
+    width: 60px;
+    margin-top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+  }
+  .main-body__face--front .led-rouge,
+  .main-body__face--front .led-bleue {
+    height: 4px;
+    width: 25px;
+    margin-left: 0;
+  }
+  .white-bezel__face--front {
+    display: flex;
+    justify-content: stretch;
+    align-items: stretch;
+    width: 100%;
+    box-sizing: border-box;
+    order: 2;
+    flex: 0 0 clamp(150px, 30dvh, 220px);
+    min-height: 0;
+  }
+  .white-bezel__face--front > .flex-col {
+    width: 100%;
+    min-width: 0;
+  }
+  .white-bezel__face--front .main-screen,
+  .white-bezel__face--front .main-screen > div {
+    width: 100%;
+    margin: 0;
+  }
+  .white-bezel__face--front .ecran {
+    all: unset;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    min-height: 0;
+    background: var(--mobile-screen-bg);
+    border-radius: 5px;
+    box-shadow: inset 0 0 0.5rem black;
+    filter: grayscale(100%);
+    overflow: hidden;
+    box-sizing: border-box;
+    padding: clamp(0.3rem, 0.9dvh, 0.5rem);
+    border: 0;
+    color: var(--mobile-text-main);
+    text-align: left;
+  }
+  .white-bezel__face--front .ecran > * {
+    margin-left: 0;
+    margin-right: 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .white-bezel__face--front .ecran p {
+    margin: 0;
+    line-height: 1.35;
+  }
+  .main-screen, .main-screen > div { height: 100%; }
+  .main-menu__titre {
+    padding-bottom: 0.3rem;
+    margin-bottom: 0.35rem;
+  }
+  .main-menu__titre p {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--mobile-text-main);
+    letter-spacing: 0.02em;
+  }
+  .main-menu__container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    width: 100%;
+    margin-top: 0;
+  }
+  .main-menu__row {
+    height: clamp(32px, 5.5dvh, 42px);
+    font-size: clamp(0.72rem, 1.8vw, 0.86rem);
+    align-items: center;
+    border-radius: 6px;
+    background: #741022;
+    color: var(--mobile-text-main);
+    margin-bottom: 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .main-menu__row div {
+    margin-left: 0.45rem;
+    font-size: inherit;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .main-menu__row.active {
+    background: #f6ca38;
+    color: #182544;
+  }
+  .main-menu__row.disabled {
+    color: var(--mobile-text-muted);
+    background: #4d2631;
+  }
+  .mobile-lid {
+    all: unset;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    box-sizing: border-box;
+    transition: none;
+    transform: none !important;
+    transform-origin: center;
+    order: 3;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .pokedex.open .mobile-lid,
+  .pokedex.open-left .mobile-lid,
+  .pokedex.open-right .mobile-lid {
+    transform: none !important;
+  }
+  .secondary-lid__face--back {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    background: var(--secondary-color);
+    border-radius: 0 0 12px 12px;
+    padding: clamp(0.35rem, 1dvh, 0.75rem);
+    box-sizing: border-box;
+    height: 100%;
+    min-height: 0;
+  }
+  .secondary-lid__face--back .bevel,
+  .secondary-lid__face--back .bevel .inner-bevel {
+    all: unset;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.25rem, 0.8dvh, 0.5rem);
+    width: 100%;
+    max-width: 360px;
+    min-height: 0;
+    height: 100%;
+  }
+  .secondary-lid__face--back .container {
+    display: none;
+  }
+  .secondary-lid__face--back .ecran {
+    all: unset;
+    display: block;
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    background: var(--mobile-screen-bg);
+    border-radius: 5px;
+    box-shadow: inset 0 0 0.5rem black;
+    filter: grayscale(100%);
+    overflow: hidden;
+    box-sizing: border-box;
+    padding: clamp(8px, 1dvh, 12px);
+    color: white;
+    font-size: 11px;
+    transform: none;
+    direction: ltr;
+    writing-mode: horizontal-tb;
+    border: 1px solid var(--mobile-screen-border);
+    line-height: 1.35;
+    text-align: left;
+  }
+  .secondary-lid__face--back .ecran p {
+    margin: 0;
+  }
+  .secondary-lid__face--back .ecran > * {
+    height: 100%;
+    overflow: hidden;
+  }
+  .secondary-lid__face--back .petit-ecran {
+    all: unset;
+    width: 80px;
+    height: 24px;
+    background: #232323;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 9px;
+    text-transform: uppercase;
+  }
+  .mobile-physical-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(0.5rem, 1.5vw, 1rem);
+    width: 100%;
+    padding: clamp(0.1rem, 0.5dvh, 0.25rem) 0 clamp(0.2rem, 0.8dvh, 0.5rem);
+    flex: 0 0 auto;
+  }
+  .mobile-menu-btn {
+    width: clamp(66px, 18vw, 84px);
+    height: clamp(34px, 6dvh, 44px);
+    border: 1px solid #2e6f3e;
+    border-radius: 8px;
+    background: #3fae57;
+    color: #ffffff;
+    font-size: clamp(0.65rem, 1.8vw, 0.8rem);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.2);
+  }
+  .mobile-menu-btn.pressed {
+    transform: scale(0.96);
+  }
+  .mobile-dpad {
+    display: grid;
+    grid-template-columns: repeat(3, clamp(20px, 5.8vw, 28px));
+    grid-template-rows: repeat(3, clamp(20px, 5.8vw, 28px));
+    gap: clamp(2px, 0.6vw, 3px);
+  }
+  .mobile-dpad__btn,
+  .mobile-dpad__center {
+    border: 0;
+    border-radius: 4px;
+    background: #0f1318;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .mobile-dpad__btn {
+    cursor: pointer;
+    font-size: clamp(0.6rem, 1.8vw, 0.8rem);
+  }
+  .mobile-dpad__btn:active {
+    transform: scale(0.96);
+  }
+  .mobile-dpad__btn--up {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .mobile-dpad__btn--left {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .mobile-dpad__center {
+    grid-column: 2;
+    grid-row: 2;
+    background: #1b2129;
+  }
+  .mobile-dpad__btn--right {
+    grid-column: 3;
+    grid-row: 2;
+  }
+  .mobile-dpad__btn--down {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .blue-button-row {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(0.18rem, 0.7vw, 0.4rem);
+    padding: clamp(0.2rem, 0.8dvh, 0.5rem) clamp(0.1rem, 0.4vw, 0.25rem) clamp(0.1rem, 0.4dvh, 0.25rem);
+    width: 100%;
+    box-sizing: border-box;
+    justify-items: center;
+    align-items: center;
+    background: rgba(10, 11, 17, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    flex: 0 0 auto;
+  }
+  .blue-button-row .btn-square {
+    width: 100%;
+    max-width: clamp(30px, 10.5vw, 48px);
+    height: clamp(26px, 4.8dvh, 36px);
+    justify-self: center;
+    border-radius: 6px;
+  }
+  .blue-button-row .btn-square img {
+    width: clamp(14px, 4.5vw, 22px);
+    height: clamp(14px, 4.5vw, 22px);
+  }
+  .blue-button-row .btn-blue {
+    background-color: var(--mobile-action-blue);
+    border-color: var(--mobile-action-blue-border);
+  }
+  .blue-button-row .btn-white {
+    background-color: #ebedf3;
+    border-color: #8e96a5;
+  }
+  .main-body__face--front,
+  .btn-black,
+  .joystick,
+  .top-casing__face--left,
+  .top-casing__face--right,
+  .top-casing__face--back,
+  .top-casing__face--bottom-right,
+  .top-casing__face--bottom-center,
+  .top-casing__face--bottom-left,
+  .blue-lamp__face,
+  .hinge__face,
+  .secondary-lid__face--front,
+  .main-body__face--back,
+  .main-body__face--right,
+  .main-body__face--left,
+  .main-body__face--top,
+  .main-body__face--bottom,
+  .secondary-lid__face--right,
+  .secondary-lid__face--left,
+  .secondary-lid__face--bottom,
+  .secondary-lid__face--top-left,
+  .secondary-lid__face--top-center,
+  .secondary-lid__face--top-right,
+  .white-bezel__face--top,
+  .white-bezel__face--bottom,
+  .white-bezel__face--left,
+  .white-bezel__face--right,
+  .white-bezel__face--bottom-right {
+    display: none !important;
+  }
+  .white-bezel__face--front .led-rouge,
+  .white-bezel__face--front .led-red,
+  .white-bezel__face--front .rows {
+    display: none !important;
+  }
+  .secondary-lid__face--back .led-yellow,
+  .secondary-lid__face--back .black-thing {
+    display: none !important;
+  }
+  .popup > .box {
+    width: 90%;
+    max-width: 360px;
+  }
+}
+
+@media (max-width: 390px) {
+  :host {
+    padding: clamp(0.3rem, 1.1dvh, 0.65rem) clamp(0.25rem, 1.8vw, 0.5rem);
+  }
+  .pokedex,
+  .pokedex.open,
+  .pokedex.open-left,
+  .pokedex.open-right {
+    max-width: min(350px, 100%);
+    gap: clamp(0.2rem, 0.6dvh, 0.45rem);
+  }
+  .top-casing__face--front {
+    min-height: clamp(48px, 8.5dvh, 68px);
+    padding: clamp(0.25rem, 0.7dvh, 0.5rem) clamp(0.3rem, 1.8vw, 0.65rem);
+  }
+  .top-casing__face--front .gris {
+    height: clamp(30px, 5.8dvh, 42px);
+    width: clamp(30px, 5.8dvh, 42px);
+  }
+  .secondary-lid__face--back {
+    padding: clamp(0.25rem, 0.7dvh, 0.6rem);
+  }
+  .secondary-lid__face--back .bevel,
+  .secondary-lid__face--back .bevel .inner-bevel {
+    max-width: min(332px, 100%);
+  }
+  .mobile-physical-controls {
+    gap: clamp(0.35rem, 1.2vw, 0.7rem);
+    padding: clamp(0.05rem, 0.3dvh, 0.2rem) 0 clamp(0.1rem, 0.5dvh, 0.45rem);
+  }
+  .mobile-menu-btn {
+    width: clamp(62px, 17vw, 76px);
+    height: clamp(32px, 5.5dvh, 40px);
+    font-size: clamp(0.62rem, 1.7vw, 0.72rem);
+  }
+  .blue-button-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(0.12rem, 0.4vw, 0.28rem);
+  }
+}
+
+@media (max-width: 390px) and (max-height: 700px) {
+  :host {
+    padding: 0.25rem;
+  }
+  .pokedex,
+  .pokedex.open,
+  .pokedex.open-left,
+  .pokedex.open-right {
+    gap: 0.15rem;
+  }
+  .top-casing__face--front {
+    min-height: 40px;
+    padding: 0.18rem 0.3rem;
+  }
+  .top-casing__face--front .gris {
+    height: 24px;
+    width: 24px;
+    border-width: 1px;
+    box-shadow: inset 0 0 0 2px #d4ecff;
+  }
+  .top-casing__face--front .jaune,
+  .top-casing__face--front .rouge,
+  .top-casing__face--front .vert {
+    height: 7px;
+    width: 7px;
+  }
+  .white-bezel__face--front {
+    flex-basis: clamp(110px, 23dvh, 150px);
+  }
+  .white-bezel__face--front .ecran {
+    padding: 0.25rem;
+  }
+  .main-menu__titre {
+    padding-bottom: 0.15rem;
+    margin-bottom: 0.15rem;
+  }
+  .main-menu__titre p {
+    font-size: 0.72rem;
+  }
+  .main-menu__container {
+    gap: 0.15rem;
+  }
+  .main-menu__row {
+    height: 24px;
+    font-size: 0.64rem;
+    border-radius: 4px;
+  }
+  .main-menu__row div {
+    margin-left: 0.25rem;
+    gap: 0.15rem;
+  }
+  .secondary-lid__face--back {
+    padding: 0.25rem;
+  }
+  .secondary-lid__face--back .bevel,
+  .secondary-lid__face--back .bevel .inner-bevel {
+    gap: 0.18rem;
+  }
+  .secondary-lid__face--back .ecran {
+    padding: 6px;
+    font-size: 9px;
+    line-height: 1.2;
+  }
+  .mobile-physical-controls {
+    gap: 0.3rem;
+    padding: 0.05rem 0 0.15rem;
+  }
+  .mobile-menu-btn {
+    width: 54px;
+    height: 24px;
+    border-radius: 5px;
+    font-size: 0.56rem;
+    letter-spacing: 0.02em;
+  }
+  .mobile-dpad {
+    grid-template-columns: repeat(3, 16px);
+    grid-template-rows: repeat(3, 16px);
+    gap: 1px;
+  }
+  .mobile-dpad__btn,
+  .mobile-dpad__center {
+    border-radius: 2px;
+  }
+  .mobile-dpad__btn {
+    font-size: 0.52rem;
+  }
+  .blue-button-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.1rem;
+    padding: 0.15rem 0.05rem 0.05rem;
+    border-radius: 7px;
+  }
+  .blue-button-row .btn-square {
+    max-width: 24px;
+    height: 20px;
+    border-radius: 4px;
+  }
+  .blue-button-row .btn-square img {
+    width: 11px;
+    height: 11px;
+  }
+}
+
+@media (min-width: 391px) and (max-width: 600px) {
+  .pokedex,
+  .pokedex.open,
+  .pokedex.open-left,
+  .pokedex.open-right {
+    max-width: min(390px, 100%);
+  }
+  .secondary-lid__face--back .bevel,
+  .secondary-lid__face--back .bevel .inner-bevel {
+    max-width: min(360px, 100%);
+  }
+  .mobile-physical-controls {
+    gap: clamp(0.45rem, 1.2vw, 0.9rem);
+  }
+  .blue-button-row {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 601px) and (max-width: 768px) {
+  :host {
+    padding: clamp(0.5rem, 1.8dvh, 1.2rem) clamp(0.5rem, 2vw, 1rem);
+  }
+  .pokedex,
+  .pokedex.open,
+  .pokedex.open-left,
+  .pokedex.open-right {
+    max-width: min(520px, 100%);
+    gap: clamp(0.3rem, 0.8dvh, 0.65rem);
+  }
+  .top-casing__face--front {
+    min-height: clamp(56px, 9dvh, 86px);
+  }
+  .top-casing__face--front .gris {
+    height: clamp(36px, 6.8dvh, 54px);
+    width: clamp(36px, 6.8dvh, 54px);
+  }
+  .secondary-lid__face--back {
+    padding: clamp(0.35rem, 0.8dvh, 0.85rem);
+  }
+  .secondary-lid__face--back .bevel,
+  .secondary-lid__face--back .bevel .inner-bevel {
+    max-width: min(420px, 100%);
+  }
+  .mobile-menu-btn {
+    width: clamp(72px, 16vw, 92px);
+    height: clamp(36px, 5.5dvh, 46px);
+  }
+  .blue-button-row {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: clamp(0.2rem, 0.5vw, 0.45rem);
+  }
+}
+
+/* ─── TABLET LANDSCAPE (800px+) ─── */
+@media (min-width: 768px) and (max-height: 600px) {
+  :host {
+    padding: 0.5rem;
+  }
+
+  .pokedex,
+  .pokedex.open,
+  .pokedex.open-left,
+  .pokedex.open-right {
+    max-width: min(600px, 100%);
+    max-height: 95vh;
+  }
+
+  .scene {
+    perspective-origin: 300px 300px;
+  }
+
+  .pokedex {
+    transform: rotateX(40deg) rotateZ(70deg) translateZ(0px) translateX(30px) translateY(-100px);
+  }
+
+  .main-menu__row {
+    height: 22px;
+    font-size: 10px;
+  }
+
+  /* ─── TABLET (769px - 1024px) ─── */
+  @media (min-width: 769px) and (max-width: 1024px) {
+    :host {
+      padding: clamp(1rem, 2dvh, 2rem) clamp(1rem, 3vw, 2rem);
+    }
+
+    .pokedex,
+    .pokedex.open,
+    .pokedex.open-left,
+    .pokedex.open-right {
+      max-width: min(740px, 100%);
+      gap: clamp(0.5rem, 1dvh, 1rem);
+    }
+
+    .top-casing__face--front {
+      min-height: clamp(65px, 10dvh, 95px);
+    }
+
+    .top-casing__face--front .gris {
+      height: clamp(45px, 7.5dvh, 60px);
+      width: clamp(45px, 7.5dvh, 60px);
+    }
+
+    .secondary-lid__face--back {
+      padding: clamp(0.5rem, 1dvh, 1rem);
+    }
+
+    .secondary-lid__face--back .bevel,
+    .secondary-lid__face--back .bevel .inner-bevel {
+      max-width: min(600px, 100%);
+    }
+
+    /* Ajuste para evitar que los elementos internos colapsen */
+    .screen-layout {
+      gap: 10px;
+    }
+  }
+}

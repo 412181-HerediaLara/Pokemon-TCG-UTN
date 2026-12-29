@@ -1,0 +1,29 @@
+<div class="space-y-6 animate-fade-in">
+  <div class="mb-8">
+    <h2 class="text-3xl sm:text-4xl font-bold text-blue-300 mb-3">Preguntas Frecuentes</h2>
+    <div class="h-1 w-24 bg-gradient-to-r from-blue-500 to-transparent rounded-full"></div>
+    <p class="text-slate-400 mt-3">Resuelve tus dudas mas comunes sobre el juego</p>
+  </div>
+
+  <div class="space-y-3 sm:space-y-4">
+    @for (item of faqs; track item.id) {
+      <div class="bg-slate-800 border border-slate-700 rounded-xl transition-all duration-300"
+           [class.shadow-xl]="expandedItem() === item.id"
+           [class.hover:shadow-xl]="expandedItem() !== item.id"
+           [class.hover:border-blue-500]="expandedItem() !== item.id"
+           [class.border-blue-500]="expandedItem() === item.id"
+           [class.shadow-blue-900]="expandedItem() === item.id">
+        <button (click)="toggleItem(item.id)"
+                class="w-full text-left px-4 py-3 sm:px-6 sm:py-4 font-semibold text-lg text-blue-300 flex items-center justify-between gap-3">
+          <span>{{ item.question }}</span>
+          <span class="text-slate-500 shrink-0">{{ expandedItem() === item.id ? '−' : '+' }}</span>
+        </button>
+        @if (expandedItem() === item.id) {
+          <div class="px-4 sm:px-6 pb-4 sm:pb-6 text-sm text-slate-300">
+            <p class="leading-relaxed" [innerHTML]="item.answer"></p>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

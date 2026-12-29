@@ -1,0 +1,23 @@
+<div class="gb-hand">
+  <div class="hand__cards">
+    @for (card of cards(); track card.instanceId) {
+      <div class="hand__card-wrapper"
+           [class.playable]="canDrag(card)"
+           [appCardDrag]="getDragData(card)"
+           (cardTap)="onCardClick(card)"
+           (mouseenter)="onCardHover(card, $event)"
+           (mousemove)="onCardMove($event)"
+           (mouseleave)="onCardLeave()">
+        <app-lazy-image
+          [src]="getCardImage(card.staticCardId)"
+          [alt]="card.staticCardId"
+          placeholder="assets/card-back.png"
+          class="hand__card-img">
+        </app-lazy-image>
+        <div class="hand__card-id">{{ card.staticCardId }}</div>
+      </div>
+    } @empty {
+      <div class="hand__empty">Sin cartas en mano</div>
+    }
+  </div>
+</div>

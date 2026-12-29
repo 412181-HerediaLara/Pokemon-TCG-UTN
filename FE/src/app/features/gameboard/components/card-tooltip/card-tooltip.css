@@ -1,0 +1,37 @@
+.card-tooltip {
+  position: fixed;
+  z-index: 9999;
+  width: 260px;
+  background: linear-gradient(145deg, #1a1a2e 0%, #0d0d1a 100%);
+  border: 2px solid rgba(255, 214, 0, 0.4);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 214, 0, 0.15);
+  pointer-events: none;
+  animation: tooltipFadeIn 0.15s ease-out;
+}
+
+.card-tooltip__image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+.card-tooltip__image img {
+  max-width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.card-tooltip__id {
+  text-align: center;
+  font-size: 0.65rem;
+  color: rgba(255, 255, 255, 0.5);
+  padding: 4px 8px 8px;
+}
+
+@keyframes tooltipFadeIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}

@@ -1,0 +1,95 @@
+<div class="space-y-6 animate-fade-in">
+  <div class="bg-gradient-to-r from-blue-900 via-slate-800 to-blue-900 rounded-xl p-6 sm:p-8 border-2 border-blue-700 shadow-2xl shadow-blue-900/50">
+    <h2 class="text-3xl sm:text-4xl font-bold text-blue-300 mb-2">Preparación del Juego</h2>
+    <p class="text-slate-300 text-sm sm:text-base">Cómo iniciar una partida de JCC Pokémon</p>
+  </div>
+
+  <div class="bg-slate-800 rounded-xl p-5 sm:p-6 border border-slate-700 shadow-xl">
+    <h3 class="text-xl font-bold text-blue-300 mb-4">Pasos para empezar</h3>
+    <ol class="space-y-4">
+      @for (step of setupSteps; track step.number) {
+        <li class="flex gap-4">
+          <span class="flex-shrink-0 w-8 h-8 rounded-full bg-blue-900 border border-blue-500 flex items-center justify-center text-blue-300 font-bold text-sm shadow-lg shadow-blue-900/50">
+            {{ step.number }}
+          </span>
+          <div>
+            <h4 class="text-slate-100 font-semibold">{{ step.title }}</h4>
+            <p class="text-slate-400 text-sm">{{ step.description }}</p>
+          </div>
+        </li>
+      }
+    </ol>
+  </div>
+
+  <div class="space-y-3 sm:space-y-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-xl transition-all duration-300"
+         [class.shadow-xl]="expandedItem() === 'mulligan'"
+         [class.hover:shadow-xl]="expandedItem() !== 'mulligan'"
+         [class.hover:border-blue-500]="expandedItem() !== 'mulligan'"
+         [class.border-blue-500]="expandedItem() === 'mulligan'"
+         [class.shadow-blue-900]="expandedItem() === 'mulligan'">
+      <button (click)="toggleItem('mulligan')"
+              class="w-full text-left px-4 py-3 sm:px-6 sm:py-4 font-semibold text-lg text-blue-300 flex items-center justify-between gap-3">
+        <span>Mulligan — Sin Pokemon Basico?</span>
+        <span class="text-slate-500 shrink-0">{{ expandedItem() === 'mulligan' ? '−' : '+' }}</span>
+      </button>
+      @if (expandedItem() === 'mulligan') {
+        <div class="px-4 sm:px-6 pb-4 sm:pb-6 text-slate-300 text-sm">
+          <p class="leading-relaxed mb-2">
+            Si no tienes ningun Pokemon Basico en tu mano inicial:
+          </p>
+          <ol class="list-decimal list-inside space-y-1">
+            <li>Enseña tu mano al rival</li>
+            <li>Pon todas las cartas de vuelta en el mazo y baraja</li>
+            <li>Roba 7 cartas nuevas</li>
+            <li>Cada vez que tu rival haga mulligan, tu robas 1 carta extra</li>
+          </ol>
+        </div>
+      }
+    </div>
+
+    <div class="bg-slate-800 border border-slate-700 rounded-xl transition-all duration-300"
+         [class.shadow-xl]="expandedItem() === 'first-round'"
+         [class.hover:shadow-xl]="expandedItem() !== 'first-round'"
+         [class.hover:border-blue-500]="expandedItem() !== 'first-round'"
+         [class.border-blue-500]="expandedItem() === 'first-round'"
+         [class.shadow-blue-900]="expandedItem() === 'first-round'">
+      <button (click)="toggleItem('first-round')"
+              class="w-full text-left px-4 py-3 sm:px-6 sm:py-4 font-semibold text-lg text-blue-300 flex items-center justify-between gap-3">
+        <span>Primera Ronda y Sorteo</span>
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-medium bg-red-900 text-red-200 border border-red-700">Importante</span>
+      </button>
+      @if (expandedItem() === 'first-round') {
+        <div class="px-4 sm:px-6 pb-4 sm:pb-6 text-slate-300 text-sm">
+          <p class="leading-relaxed">
+            Se lanza una moneda para decidir quien empieza. El ganador elige quien juega primero.
+            <span class="text-yellow-300 font-medium">Importante:</span> El jugador que empieza no puede atacar en su primer turno.
+            Solo puede robar una carta, colocar Pokemon basicos, evolucionar, unir energia y jugar entrenadores.
+          </p>
+        </div>
+      }
+    </div>
+
+    <div class="bg-slate-800 border border-slate-700 rounded-xl transition-all duration-300"
+         [class.shadow-xl]="expandedItem() === 'active-bench'"
+         [class.hover:shadow-xl]="expandedItem() !== 'active-bench'"
+         [class.hover:border-blue-500]="expandedItem() !== 'active-bench'"
+         [class.border-blue-500]="expandedItem() === 'active-bench'"
+         [class.shadow-blue-900]="expandedItem() === 'active-bench'">
+      <button (click)="toggleItem('active-bench')"
+              class="w-full text-left px-4 py-3 sm:px-6 sm:py-4 font-semibold text-lg text-blue-300 flex items-center justify-between gap-3">
+        <span>Zona Activa y Banca</span>
+        <span class="text-slate-500 shrink-0">{{ expandedItem() === 'active-bench' ? '−' : '+' }}</span>
+      </button>
+      @if (expandedItem() === 'active-bench') {
+        <div class="px-4 sm:px-6 pb-4 sm:pb-6 text-slate-300 text-sm">
+          <p class="leading-relaxed">
+            Cada jugador comienza con <strong class="text-blue-300">1 Pokemon Activo</strong> (boca abajo al inicio, luego se revela).
+            Puedes colocar hasta <strong class="text-blue-300">5 Pokemon en Banca</strong>. Si tu Pokemon Activo es noqueado
+            y no tienes Banca, <strong class="text-red-400">pierdes la partida</strong>.
+          </p>
+        </div>
+      }
+    </div>
+  </div>
+</div>

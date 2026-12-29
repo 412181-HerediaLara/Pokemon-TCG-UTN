@@ -1,0 +1,39 @@
+
+<div class="min-h-screen bg-slate-950">
+  <app-pokeball-home />
+  <header class="bg-gradient-to-r from-blue-900 via-slate-900 to-blue-900 border-b-2 border-blue-800 shadow-2xl shadow-blue-900/50">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-blue-300 tracking-tight">
+        {{ 'rulebook.title' | translate }}
+      </h1>
+      <p class="text-slate-400 mt-2 text-sm sm:text-base">
+        Guía completa de reglas oficiales
+      </p>
+    </div>
+  </header>
+
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-12">
+    <div class="flex flex-col lg:flex-row gap-6 lg:gap-8">
+      <aside class="w-full lg:w-72 lg:sticky lg:top-24 lg:h-fit shrink-0">
+        <app-rule-category-menu
+          [activeCategory]="selectedCategory()"
+          (categorySelected)="selectedCategory.set($event)"
+        />
+      </aside>
+
+      <main class="flex-1 min-w-0">
+        @switch (selectedCategory()) {
+          @case ('basic-rules') { <app-basic-rules /> }
+          @case ('game-setup') { <app-game-setup /> }
+          @case ('card-types') { <app-card-types /> }
+          @case ('turn-phases') { <app-turn-phases /> }
+          @case ('battle-damage') { <app-battle-damage /> }
+          @case ('special-conditions') { <app-special-conditions /> }
+          @case ('faq') { <app-faq /> }
+          @default { <app-basic-rules /> }
+        }
+      </main>
+    </div>
+  </div>
+
+</div>

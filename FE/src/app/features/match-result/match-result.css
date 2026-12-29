@@ -1,0 +1,14 @@
+.match-result-root { height: 100%; display: flex; align-items: center; justify-content: center; padding: 4px; font-family: Inconsolata, monospace; }
+.match-result-body { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.match-result-headline { font-size: 22px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; }
+.match-result-headline.victory { color: #CCC; }
+.match-result-headline.defeat { color: #888; }
+.match-result-condition { font-size: 10px; color: #999; margin: 0; max-width: 200px; }
+.match-result-breakdown { display: flex; gap: 6px; }
+.match-result-stat { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 3px; padding: 6px 10px; text-align: center; min-width: 60px; }
+.match-result-stat-value { display: block; font-size: 14px; font-weight: 700; color: #DDD; }
+.match-result-stat-label { display: block; font-size: 8px; color: #777; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 1px; }
+.match-result-back-btn { margin-top: 4px; padding: 5px 16px; border-radius: 3px; border: 1px solid #666; background: rgba(255,255,255,0.06); color: #BBB; font-family: Inconsolata, monospace; font-size: 9px; font-weight: 700; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; transition: all 0.15s; }
+.match-result-back-btn:hover { background: rgba(255,255,255,0.12); }
+.match-result-back-btn:focus-visible { outline: none; box-shadow: 0 0 0 1px #888; }
+.match-result-empty { color: #666; font-size: 10px; }

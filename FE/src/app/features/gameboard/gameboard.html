@@ -1,0 +1,471 @@
+<div class="gb" (click)="clickBoard()">
+
+  <!-- ══ OVERLAY: Conectando ═══════════════════════════════════════════ -->
+  @if (!connected()) {
+    <div class="overlay">
+      <div class="overlay-box">
+        @if (wsError()) {
+          <p class="err">{{ wsError() }}</p>
+          <a href="/lobby" class="btn btn-sm">{{ 'gameboard.errBackToLobby' | translate }}</a>
+        } @else {
+          <div class="spinner"></div>
+          <p>{{ 'gameboard.connecting' | translate }}</p>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- ══ OVERLAY: Juego terminado ══════════════════════════════════════ -->
+  @if (isFinished() || gameOver()) {
+    <div class="overlay">
+      <div class="overlay-box">
+        <h2>{{ 'gameboard.gameOver' | translate }}</h2>
+        @if (gameOver()?.result?.winnerId === myId()) {
+          <p class="win">{{ 'gameboard.youWin' | translate }}</p>
+        } @else if (gameOver()?.result?.winnerId) {
+          <p class="lose">{{ 'gameboard.youLose' | translate }}</p>
+        } @else {
+          <p>{{ gameOver()?.reason ?? ('gameboard.gameEnded' | translate) }}</p>
+        }
+        <a href="/pokedex" class="btn btn-primary mt8">{{ 'gameboard.goToPokedex' | translate }}</a>
+      </div>
+    </div>
+  }
+
+  <!-- ══ OVERLAY: Muerte Súbita ═══════════════════════════════════════ -->
+  @if (isSuddenDeath()) {
+    <div class="overlay">
+      <div class="overlay-box">
+        <h2>{{ 'gameboard.suddenDeath' | translate }}</h2>
+        <p>{{ 'gameboard.suddenDeathDesc' | translate }}</p>
+      </div>
+    </div>
+  }
+
+  <!-- ══ OVERLAY: Promover bench ══════════════════════════════════════ -->
+  @if (needsPromote()) {
+    <div class="overlay">
+      <div class="overlay-box">
+        <h2>{{ 'gameboard.activeKnockedOut' | translate }}</h2>
+        <p>{{ 'gameboard.selectPromote' | translate }}</p>
+        <div class="promote-bench">
+          @for (poke of myBenchSlots(); track $index) {
+            @if (poke) {
+              <button class="promote-slot" (click)="actPromoteBench(poke.instanceId)">
+                <img class="promote-img" [src]="img(poke.staticCardId)" [alt]="name(poke.staticCardId)" />
+                <span>{{ name(poke.staticCardId) }}</span>
+              </button>
+            }
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ══ TOP BAR ════════════════════════════════════════════════════════ -->
+  <div class="topbar" (click)="$event.stopPropagation()">
+    <a href="/lobby" class="btn btn-sm">{{ 'gameboard.backToLobby' | translate }}</a>
+
+    <div class="turn-badge-wrap">
+      @if (sel(); as s) {
+        @if (s.from === 'hand') {
+          <span class="sel-hint">
+            ✦ {{ name(s.card.staticCardId) }} {{ 'gameboard.selectedHint' | translate }}
+          </span>
+        } @else if (s.from === 'bench') {
+          <span class="sel-hint retreat-hint">
+            ↩ {{ name(s.card.staticCardId) }} {{ 'gameboard.retreatHint' | translate }}
+          </span>
+        }
+      } @else if (gameState()) {
+        @if (isMyTurn()) {
+          <span class="badge badge-mine">{{ 'gameboard.yourTurn' | translate }} · {{ phase() | titlecase }}</span>
+        } @else {
+          <span class="badge badge-opp">{{ 'gameboard.opponentTurn' | translate }}</span>
+        }
+      }
+    </div>
+
+    <div class="topbar-right">
+      @if (sel()) {
+        <button class="btn btn-sm btn-warn" (click)="sel.set(null); $event.stopPropagation()">
+          ✕ {{ 'gameboard.cancel' | translate }}
+        </button>
+      }
+      <button class="btn btn-sm btn-danger" (click)="actConcede(); $event.stopPropagation()">
+        {{ 'gameboard.concede' | translate }}
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ ERROR TOAST ══════════════════════════════════════════════════ -->
+  @if (wsGameError(); as err) {
+    <div class="game-error-toast" (click)="dismissError(); $event.stopPropagation()">
+      ⚠ {{ err }} <span class="err-close">✕</span>
+    </div>
+  }
+
+  <!-- ══ MAIN GRID ══════════════════════════════════════════════════════ -->
+  <div class="main-grid">
+
+    <!-- ─── TABLERO ──────────────────────────────────────────────────── -->
+    <div class="board" (click)="$event.stopPropagation()">
+
+      <!-- ┌ RIVAL ──────────────────────────────────────────────────── ┐ -->
+      <div class="field field-opp">
+
+        <!-- Premios rival -->
+        <div class="zone-col">
+          <div class="prizes-grid">
+            @for (_ of range(6); track $index) {
+              <div [class]="$index < (opponent()?.prizeCardIds?.length ?? 0) ? 'card-back prize-card' : 'prize-empty'"></div>
+            }
+          </div>
+          <span class="zone-lbl">{{ 'gameboard.opponentPrizes' | translate }}</span>
+          <span class="zone-cnt">{{ opponent()?.prizeCardIds?.length ?? 0 }}</span>
+        </div>
+
+        <!-- Bench rival (5 slots) -->
+        <div class="bench">
+          @for (poke of oppBenchSlots(); track $index) {
+            <div class="bench-slot bench-slot-opp">
+              @if (poke) {
+                <ng-container *ngTemplateOutlet="fieldCard; context: { $implicit: poke, small: true, mine: false, idx: $index }"></ng-container>
+              } @else {
+                <span class="slot-num">{{ $index + 1 }}</span>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Activo rival -->
+        <div class="active-wrap">
+          <span class="zone-lbl">{{ 'gameboard.opponentActive' | translate }}</span>
+          <div class="active-slot slot-opp">
+            @if (opponent()?.activePokemon; as poke) {
+              <ng-container *ngTemplateOutlet="activeCard; context: { $implicit: poke, mine: false }"></ng-container>
+            } @else {
+              <span class="slot-empty-txt">{{ 'gameboard.noActive' | translate }}</span>
+            }
+          </div>
+        </div>
+
+        <!-- Mazo + Descarte rival -->
+        <div class="zone-col">
+          <div class="zone-stack">
+            <div class="card-back deck-card"></div>
+            <span class="zone-lbl">{{ 'gameboard.deck' | translate }}</span>
+            <span class="zone-cnt">{{ opponent()?.deckCardIds?.length ?? 0 }}</span>
+          </div>
+          <div class="zone-stack">
+            @if ((opponent()?.discardPile?.length ?? 0) > 0) {
+              @let discId = opponent()!.discardPile[opponent()!.discardPile.length - 1];
+              <img class="discard-img" [src]="img(discId)" [alt]="name(discId)" loading="lazy" />
+            } @else {
+              <div class="card-back faded"></div>
+            }
+            <span class="zone-lbl">{{ 'gameboard.discard' | translate }}</span>
+            <span class="zone-cnt">{{ opponent()?.discardPile?.length ?? 0 }}</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── ESTADIO ─────────────────────────────────────────────────── -->
+      <div class="stadium-row">
+        <div class="stadium-zone"
+             [class.stad-target]="sel()?.from === 'hand' && selKind() === 'stadium'"
+             (click)="clickStadium(); $event.stopPropagation()">
+          @if (gameState()?.stadium; as s) {
+            <img class="stad-img" [src]="img(s.staticCardId)" [alt]="name(s.staticCardId)" />
+            <span class="zone-lbl">{{ name(s.staticCardId) }}</span>
+          } @else {
+            <span class="stad-lbl">{{ 'gameboard.stadium' | translate }}</span>
+            @if (sel()?.from === 'hand' && selKind() === 'stadium') {
+              <span class="target-hint">{{ 'gameboard.playHere' | translate }}</span>
+            }
+          }
+        </div>
+      </div>
+
+      <!-- ┌ MI LADO ────────────────────────────────────────────────── ┐ -->
+      <div class="field field-me">
+
+        <!-- Mazo + Descarte mío -->
+        <div class="zone-col">
+          <div class="zone-stack">
+            <div class="card-back deck-card"></div>
+            <span class="zone-lbl">{{ 'gameboard.deck' | translate }}</span>
+            <span class="zone-cnt">{{ me()?.deckCardIds?.length ?? 0 }}</span>
+          </div>
+          <div class="zone-stack">
+            @if ((me()?.discardPile?.length ?? 0) > 0) {
+              @let discId = me()!.discardPile[me()!.discardPile.length - 1];
+              <img class="discard-img" [src]="img(discId)" [alt]="name(discId)" loading="lazy" />
+            } @else {
+              <div class="card-back faded"></div>
+            }
+            <span class="zone-lbl">{{ 'gameboard.discard' | translate }}</span>
+            <span class="zone-cnt">{{ me()?.discardPile?.length ?? 0 }}</span>
+          </div>
+        </div>
+
+        <!-- Mi activo -->
+        <div class="active-wrap">
+          <div class="active-slot slot-me"
+               [attr.data-drop]="'ACTIVE'"
+               [class.slot-target]="activeIsTarget()"
+               [class.slot-retreat-target]="sel()?.from === 'bench'"
+               [class.slot-shake]="shakeActive()"
+               (click)="clickActive(); $event.stopPropagation()">
+
+            @if (myActive(); as poke) {
+              <ng-container *ngTemplateOutlet="activeCard; context: { $implicit: poke, mine: true }"></ng-container>
+              @if (activeIsTarget()) {
+                <div class="target-overlay">
+                  @if (sel()?.from === 'bench') {
+                    {{ 'gameboard.retreatHere' | translate }}
+                  } @else {
+                    {{ 'gameboard.placeHere' | translate }}
+                  }
+                </div>
+              }
+            } @else {
+              <div class="slot-empty-mine">
+                @if (activeIsTarget()) {
+                  <span class="target-txt">{{ 'gameboard.placeHere' | translate }}</span>
+                } @else {
+                  <span class="slot-empty-txt">{{ 'gameboard.activeSlot' | translate }}<br/><small>{{ 'gameboard.selectBasic' | translate }}</small></span>
+                }
+              </div>
+            }
+          </div>
+          <span class="zone-lbl">{{ 'gameboard.myActive' | translate }}</span>
+        </div>
+
+        <!-- Mi bench (5 slots) -->
+        <div class="bench">
+          @for (poke of myBenchSlots(); track $index) {
+            <div class="bench-slot"
+                 [attr.data-drop]="'BENCH_' + $index"
+                 [class.bench-target]="benchIsTarget($index)"
+                 [class.bench-selected]="sel()?.from === 'bench' && selBenchIdx() === $index"
+                 [class.slot-shake]="shakeBench() === $index"
+                 (click)="clickBench($index); $event.stopPropagation()">
+
+              @if (poke) {
+                <ng-container *ngTemplateOutlet="fieldCard; context: { $implicit: poke, small: true, mine: true, idx: $index }"></ng-container>
+                @if (benchIsTarget($index)) {
+                  <div class="target-overlay small">{{ 'gameboard.placeHere' | translate }}</div>
+                }
+                @if (sel()?.from === 'bench' && selBenchIdx() === $index) {
+                  <div class="target-overlay small retreat-sel">{{ 'gameboard.selectedPoke' | translate }}</div>
+                }
+              } @else {
+                @if (benchIsTarget($index)) {
+                  <div class="bench-empty-target">{{ 'gameboard.placeHere' | translate }}</div>
+                } @else {
+                  <span class="slot-num">{{ $index + 1 }}</span>
+                }
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Premios míos -->
+        <div class="zone-col">
+          <div class="prizes-grid">
+            @for (_ of range(6); track $index) {
+              <div [class]="$index < (me()?.prizeCardIds?.length ?? 0) ? 'card-back prize-card' : 'prize-empty'"></div>
+            }
+          </div>
+          <span class="zone-lbl">{{ 'gameboard.myPrizes' | translate }}</span>
+          <span class="zone-cnt">{{ me()?.prizeCardIds?.length ?? 0 }}</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ─── SIDEBAR ────────────────────────────────────────────────── -->
+    <div class="sidebar" (click)="$event.stopPropagation()">
+
+      <!-- Acciones -->
+      <div class="actions-box">
+        @if (gameState()?.phase === 'AWAITING_PLAYERS' || gameState()?.phase === 'SETUP') {
+          <button class="btn btn-primary w100" (click)="actStart()">{{ 'gameboard.startGame' | translate }}</button>
+        }
+        @if (isMyTurn() && isDraw()) {
+          <button class="btn btn-primary w100" (click)="actDraw()">{{ 'gameboard.drawCard' | translate }}</button>
+        }
+        @if (isMyTurn() && isMain()) {
+          <button class="btn btn-secondary w100"
+                  [disabled]="!myActive()"
+                  [title]="!myActive() ? ('gameboard.needActiveTip' | translate) : ''"
+                  (click)="actEndTurn()">{{ 'gameboard.endTurn' | translate }}</button>
+          @if (!myActive()) {
+            <div class="phase-limit">{{ 'gameboard.needActiveFirst' | translate }}</div>
+          }
+        }
+        @if (phase() === 'ATTACK_EXECUTION') {
+          <div class="phase-info">{{ 'gameboard.attackExecution' | translate }}</div>
+        }
+        @if (phase() === 'BETWEEN_TURNS') {
+          <div class="phase-info">{{ 'gameboard.betweenTurns' | translate }}</div>
+        }
+        @if (!isMyTurn() && gameState()?.phase === 'ACTIVE_PLAY') {
+          <div class="phase-info">{{ 'gameboard.opponentTurn' | translate }}</div>
+        }
+        @if (supporterPlayedThisTurn()) {
+          <div class="phase-limit">{{ 'gameboard.trainerPlayed' | translate }}</div>
+        }
+        @if (stadiumPlayedThisTurn()) {
+          <div class="phase-limit">{{ 'gameboard.stadiumPlayed' | translate }}</div>
+        }
+        @if (retreatUsedThisTurn()) {
+          <div class="phase-limit">{{ 'gameboard.retreatUsed' | translate }}</div>
+        }
+        <div class="phase-txt">{{ 'gameboard.phaseLabel' | translate }} <strong>{{ phase() | titlecase }}</strong></div>
+        <div class="phase-txt">{{ 'gameboard.handLabel' | translate }} {{ myHand().length }} {{ 'gameboard.cards' | translate }}</div>
+      </div>
+
+      <!-- Log -->
+      <div class="log-box">
+        <div class="log-title">{{ 'gameboard.logTitle' | translate }}</div>
+        <div class="log-body">
+          @for (line of combatLog(); track $index) {
+            <div class="log-line">{{ line }}</div>
+          } @empty {
+            <div class="log-line faded-txt">{{ 'gameboard.noEvents' | translate }}</div>
+          }
+        </div>
+      </div>
+
+      <!-- Chat -->
+      <div class="chat-section">
+        <div class="log-title">Chat</div>
+        <div class="chat-messages">
+          @for (line of chatMessages(); track $index) {
+            <div class="chat-msg" [class.chat-msg-mine]="isMyChatLine(line)">
+              <span class="chat-sender">{{ chatLineSender(line) }}</span>
+              <span class="chat-body">{{ chatLineBody(line) }}</span>
+            </div>
+          } @empty {
+            <div class="log-line faded-txt">{{ 'gameboard.noMessages' | translate }}</div>
+          }
+        </div>
+        <div class="chat-input-row">
+          <input class="chat-in" type="text" [placeholder]="'gameboard.chatPlaceholder' | translate"
+                 [ngModel]="chatInput()" (ngModelChange)="chatInput.set($event)"
+                 (keydown.enter)="sendChat()" />
+          <button class="btn btn-sm" (click)="sendChat()">→</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ MANO ═══════════════════════════════════════════════════════════ -->
+  <div class="hand-bar" (click)="$event.stopPropagation()">
+    <div class="hand-scroll">
+      @for (card of myHand(); track card.instanceId) {
+        @let k = kind(card.staticCardId);
+        <div class="hand-card"
+             [appCardDrag]="dragPayload(card)"
+             (cardTap)="clickHandCard(card)"
+             (click)="$event.stopPropagation()"
+             [class.hand-playable]="isMyTurn() && isMain()"
+             [class.hand-selected]="sel()?.from === 'hand' && sel()?.card?.instanceId === card.instanceId"
+             [class.can-evolve]="isMyTurn() && isMain() && evolvableHandCardIds().has(card.instanceId)">
+          <img class="hand-img" [src]="img(card.staticCardId)" [alt]="name(card.staticCardId)"
+               loading="lazy" draggable="false" />
+          <span class="kind-badge" [ngClass]="kindClass(k)">{{ kindLabel(k) }}</span>
+        </div>
+      } @empty {
+        <span class="faded-txt" style="padding:0 16px">{{ 'gameboard.noCardsInHand' | translate }}</span>
+      }
+    </div>
+  </div>
+
+  <!-- ══ DRAG GHOST ════════════════════════════════════════════════════ -->
+  @if (dnd.payload(); as dragged) {
+    @if (dnd.ghost(); as pos) {
+      <div class="card-ghost"
+           [class.ghost-settling]="dnd.settling()"
+           [style.left.px]="pos.x"
+           [style.top.px]="pos.y">
+        <img [src]="img(dragged.staticCardId)" [alt]="name(dragged.staticCardId)" draggable="false" />
+      </div>
+    }
+  }
+
+  <!-- ══ TEMPLATES ══════════════════════════════════════════════════════ -->
+
+  <!-- Active card template -->
+  <ng-template #activeCard let-poke let-mine="mine">
+    <div class="active-inner">
+      <img class="active-img" [src]="img(poke.staticCardId)" [alt]="name(poke.staticCardId)"
+           loading="lazy" />
+      <div class="active-name">{{ name(poke.staticCardId) }}</div>
+      <div class="hp-bar">
+        <div class="hp-fill" [ngClass]="hpClass(poke)" [style.width.%]="hpPct(poke)"></div>
+        <span class="hp-txt">{{ curHp(poke) }} / {{ maxHp(poke.staticCardId) }}</span>
+      </div>
+      <div class="energy-row">
+        @for (e of range(poke.attachedEnergyCount); track e) { <span class="edot"></span> }
+        @if (retreatC(poke.staticCardId) > 0) {
+          <span class="retreat-cost" [class.retreat-ok]="poke.attachedEnergyCount >= retreatC(poke.staticCardId)">
+            ↩{{ retreatC(poke.staticCardId) }}
+          </span>
+        }
+      </div>
+      @if (poke.statusConditions?.length) {
+        <div class="status-row">
+          @for (s of poke.statusConditions; track s) { <span class="sbadge">{{ statusLabel(s) }}</span> }
+        </div>
+      }
+      @if (poke.damageCounters > 0) {
+        <span class="dmg">–{{ poke.damageCounters * 10 }}</span>
+      }
+      @if (poke.attachedToolId) { <span class="tool-ic">⚙</span> }
+      @if (mine && isMyTurn() && isMain() && !sel()) {
+        <div class="atk-list">
+          @for (atk of attacks(poke.staticCardId); track $index) {
+            <button class="atk-btn"
+                    [disabled]="!canAffordAtk(poke, atk)"
+                    [title]="atkBtnTitle(poke, atk)"
+                    (click)="actAttack($index); $event.stopPropagation()">
+              ⚡ {{ atk.name }}
+              @if (atk.damage) { <em>({{ atk.damage }})</em> }
+              @if (atkCost(atk) > 0) { <span class="atk-cost">{{ atkCost(atk) }}⚡</span> }
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </ng-template>
+
+  <!-- Field card template (bench) -->
+  <ng-template #fieldCard let-poke let-small="small" let-mine="mine" let-idx="idx">
+    <div class="field-inner" [class.field-mine]="mine">
+      <img class="field-img" [src]="img(poke.staticCardId)" [alt]="name(poke.staticCardId)"
+           loading="lazy" />
+      <div class="hp-bar hp-bar-sm">
+        <div class="hp-fill" [ngClass]="hpClass(poke)" [style.width.%]="hpPct(poke)"></div>
+        <span class="hp-txt">{{ curHp(poke) }}</span>
+      </div>
+      <div class="energy-row">
+        @for (e of range(poke.attachedEnergyCount); track e) { <span class="edot edot-sm"></span> }
+      </div>
+      @if (poke.statusConditions?.length) {
+        <div class="status-row">
+          @for (s of poke.statusConditions; track s) { <span class="sbadge sbadge-sm">{{ statusLabel(s) }}</span> }
+        </div>
+      }
+      @if (poke.damageCounters > 0) { <span class="dmg dmg-sm">–{{ poke.damageCounters * 10 }}</span> }
+      @if (mine && isMyTurn() && isMain() && !sel()) {
+        <div class="bench-hint">{{ 'gameboard.clickToRetreat' | translate }}</div>
+      }
+    </div>
+  </ng-template>
+
+</div>

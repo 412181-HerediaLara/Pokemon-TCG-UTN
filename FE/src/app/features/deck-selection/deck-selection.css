@@ -1,0 +1,40 @@
+:host { display: block; }
+.deck-selection-root { padding: 4px; font-family: Inconsolata, monospace; font-size: 10px; }
+.deck-selection-title { font-size: 11px; font-weight: 700; color: #CCC; margin: 0 0 2px; text-transform: uppercase; letter-spacing: 1px; text-align: center; }
+.deck-selection-sub { font-size: 9px; color: #777; margin: 0 0 6px; text-align: center; }
+.deck-selection-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.deck-selection-card { position: relative; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 3px; padding: 8px; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; gap: 6px; }
+.deck-selection-card:hover { border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); }
+.deck-selection-card.active { border-color: #AAA; box-shadow: 0 0 8px rgba(255,255,255,0.1); }
+.deck-selection-card:focus-visible { outline: none; box-shadow: 0 0 0 1px #888; }
+.deck-selection-card.inactive { opacity: 0.4; }
+.deck-selection-card-header { display: flex; align-items: center; justify-content: space-between; }
+.deck-selection-name { font-size: 11px; font-weight: 700; color: #DDD; }
+.deck-selection-badge { display: inline-block; padding: 1px 6px; border-radius: 2px; font-size: 8px; font-weight: 700; letter-spacing: 1px; background: rgba(255,255,255,0.08); color: #CCC; border: 1px solid rgba(255,255,255,0.15); }
+.deck-selection-energy-bars { display: flex; flex-direction: column; gap: 2px; }
+.deck-selection-bar-container { display: flex; align-items: center; gap: 4px; }
+.deck-selection-bar { height: 6px; border-radius: 2px; transition: width 0.3s; min-width: 2px; }
+.deck-selection-bar-label { font-size: 8px; color: #777; min-width: 45px; text-transform: uppercase; letter-spacing: 0.5px; }
+.energy-fire { background: #888; }
+.energy-water { background: #777; }
+.energy-grass { background: #999; }
+.energy-lightning { background: #AAA; }
+.energy-psychic { background: #666; }
+.energy-fighting { background: #888; }
+.energy-darkness { background: #555; }
+.energy-metal { background: #999; }
+.energy-fairy { background: #AAA; }
+.energy-dragon { background: #666; }
+.energy-colorless { background: #BBB; }
+.deck-selection-meta { font-size: 9px; color: #777; }
+.deck-selection-select-btn { width: 100%; padding: 5px; border-radius: 3px; border: 1px solid #666; background: rgba(255,255,255,0.06); color: #BBB; font-family: Inconsolata, monospace; font-size: 9px; font-weight: 700; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; transition: all 0.15s; }
+.deck-selection-select-btn:hover { background: rgba(255,255,255,0.12); }
+.deck-selection-select-btn.selected { background: rgba(255,255,255,0.1); border-color: #AAA; color: #DDD; }
+.deck-selection-select-btn:focus-visible { outline: none; box-shadow: 0 0 0 1px #888; }
+.deck-selection-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; height: 200px; color: #666; font-size: 10px; }
+.deck-selection-create-btn { padding: 6px 16px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.06); color: #BBB; border-radius: 3px; cursor: pointer; font-family: Inconsolata, monospace; font-size: 10px; transition: all 0.15s; }
+.deck-selection-create-btn:hover { background: rgba(255,255,255,0.12); border-color: #AAA; color: #DDD; }
+.deck-selection-create-card { display: flex; align-items: center; justify-content: center; gap: 8px; background: rgba(255,255,255,0.03); border: 1px dashed rgba(255,255,255,0.15); border-radius: 3px; padding: 12px; cursor: pointer; transition: all 0.2s; }
+.deck-selection-create-card:hover { border-color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.06); }
+.deck-selection-create-icon { font-size: 24px; font-weight: 700; color: #888; line-height: 1; }
+.deck-selection-create-label { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 1px; }

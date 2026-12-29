@@ -1,0 +1,23 @@
+<div class="ti-root" [class.ti-my-turn]="isMyTurn()">
+  <div class="ti-avatar" [class.ti-avatar--mine]="isMyTurn()">
+    {{ isMyTurn() ? 'YO' : 'OP' }}
+  </div>
+  <div class="ti-center">
+    <span class="ti-status">{{ isMyTurn() ? 'Your Turn' : "Opponent's Turn" }}</span>
+    <span class="ti-phase">{{ phaseLabel() }}</span>
+  </div>
+  @if (turnNumber() > 0) {
+    <span class="ti-turn-number">T{{ turnNumber() }}</span>
+  }
+  @if (showTimer()) {
+    <div class="ti-timer-container" [class.ti-urgent]="isUrgent()">
+      <svg class="ti-timer-svg" viewBox="0 0 40 40">
+        <circle class="ti-timer-bg" cx="20" cy="20" r="16" />
+        <circle class="ti-timer-progress" [class]="timerColorClass()" cx="20" cy="20" r="16"
+                [style.strokeDasharray]="'calc(2 * 3.1416 * 16)'"
+                [style.strokeDashoffset]="'calc(2 * 3.1416 * 16 * ' + (1 - percentRemaining() / 100) + ')'" />
+      </svg>
+      <span class="ti-timer-text">{{ timeRemaining() }}s</span>
+    </div>
+  }
+</div>

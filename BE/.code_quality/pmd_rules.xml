@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<ruleset name="Custom Rules"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.net/ruleset_2_0_0.xsd">
+
+    <description>Reglas de calidad optimizadas para el TPI</description>
+
+    <exclude-pattern>.*/configs/.*</exclude-pattern>
+    <exclude-pattern>.*/ar/edu/utn/frc/tup/piii/Application\.java</exclude-pattern>
+    <exclude-pattern>.*/src/test/java/.*</exclude-pattern>
+    <exclude-pattern>.*/controllers/PingController\.java</exclude-pattern>
+
+    <rule ref="category/java/bestpractices.xml">
+        <exclude name="SystemPrintln"/>
+    </rule>
+    <rule ref="category/java/errorprone.xml"/>
+
+    <rule ref="category/java/codestyle.xml">
+        <exclude name="AtLeastOneConstructor"/>
+        <exclude name="ShortVariable"/>
+        <exclude name="ShortClassName"/>
+    </rule>
+
+    <rule ref="category/java/design.xml">
+        <exclude name="LoosePackageCoupling"/>
+        <exclude name="AbstractClassWithoutAbstractMethod"/>
+    </rule>
+</ruleset>

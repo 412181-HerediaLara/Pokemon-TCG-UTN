@@ -1,0 +1,77 @@
+.fl-root { padding: 4px; height: 100%; display: flex; flex-direction: column; font-family: Inconsolata, monospace; font-size: 10px; color: #AAA; position: relative; overflow: hidden; }
+
+.fl-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.fl-title { font-size: 11px; font-weight: 700; color: #CCC; margin: 0; text-transform: uppercase; letter-spacing: 1px; }
+
+.fl-add-btn { background: none; border: 1px solid #444; border-radius: 3px; color: #AAA; font-size: 10px; cursor: pointer; padding: 2px 6px; transition: all 0.15s; }
+.fl-add-btn:hover { border-color: #66FCF1; color: #66FCF1; }
+
+.fl-add-form { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; padding: 6px; margin-bottom: 6px; display: flex; flex-direction: column; gap: 4px; }
+
+.fl-input { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 3px; padding: 4px 7px; color: #DDD; font-family: Inconsolata, monospace; font-size: 9px; outline: none; width: 100%; box-sizing: border-box; }
+.fl-input:focus { border-color: #66FCF1; }
+.fl-search { margin-bottom: 4px; }
+
+.fl-btn { padding: 3px 8px; border-radius: 3px; border: 1px solid #555; background: rgba(255,255,255,0.06); color: #BBB; font-family: Inconsolata, monospace; font-size: 8px; font-weight: 600; cursor: pointer; text-transform: uppercase; transition: all 0.15s; }
+.fl-btn:hover { background: rgba(255,255,255,0.12); }
+.fl-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.fl-btn-primary { border-color: #66FCF1; color: #66FCF1; }
+.fl-btn-accept { border-color: #4a4; color: #8f8; font-size: 10px; padding: 2px 7px; }
+.fl-btn-decline { border-color: #a44; color: #f88; font-size: 10px; padding: 2px 7px; }
+
+.fl-msg { font-size: 8px; margin: 0; }
+.fl-msg-error { color: #f88; }
+.fl-msg-success { color: #8f8; }
+
+.fl-tabs { display: flex; gap: 2px; margin-bottom: 4px; }
+.fl-tab { flex: 1; padding: 3px; background: none; border: 1px solid rgba(255,255,255,0.08); border-radius: 2px; color: #666; font-family: Inconsolata, monospace; font-size: 8px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px; transition: all 0.15s; position: relative; }
+.fl-tab.active { border-color: #66FCF1; color: #66FCF1; background: rgba(102,252,241,0.06); }
+.fl-tab:hover:not(.active) { color: #AAA; border-color: #444; }
+
+.fl-badge { background: #c44; color: #fff; font-size: 7px; border-radius: 8px; padding: 0 4px; margin-left: 3px; font-weight: 700; }
+
+.fl-search-wrap { margin-bottom: 2px; }
+
+.fl-empty { display: flex; align-items: center; justify-content: center; flex: 1; color: #555; font-size: 9px; text-align: center; padding: 12px; }
+
+.fl-list { display: flex; flex-direction: column; gap: 3px; overflow-y: auto; flex: 1; }
+
+.fl-card { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 3px; padding: 4px 6px; }
+.fl-card-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.fl-card-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.fl-card-name { font-weight: 700; color: #DDD; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 90px; }
+.fl-card-rank { font-size: 8px; color: #888; }
+
+.fl-avatar-wrap { position: relative; flex-shrink: 0; }
+.fl-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255,255,255,0.1); display: block; }
+.fl-avatar-lg { width: 36px; height: 36px; }
+.fl-avatar-placeholder { width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #CCC; border: 1px solid rgba(255,255,255,0.1); }
+.fl-avatar-placeholder.fl-avatar-lg { width: 36px; height: 36px; }
+
+.fl-online-dot { position: absolute; bottom: 0; right: 0; width: 7px; height: 7px; border-radius: 50%; background: #555; border: 1px solid #222; }
+.fl-online-dot.online { background: #4f4; }
+
+.fl-card-actions { display: flex; gap: 3px; flex-shrink: 0; }
+.fl-icon-btn { background: none; border: 1px solid rgba(255,255,255,0.08); border-radius: 3px; color: #888; font-size: 10px; cursor: pointer; padding: 2px 4px; transition: all 0.15s; line-height: 1; }
+.fl-icon-btn:hover { border-color: rgba(255,255,255,0.2); color: #CCC; }
+.fl-icon-btn-danger:hover { border-color: #a44; color: #f88; }
+
+/* Profile overlay */
+.fl-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 10; }
+.fl-profile-card { background: #1a1a1a; border: 1px solid rgba(255,255,255,0.12); border-radius: 5px; padding: 10px; width: 85%; max-width: 200px; position: relative; }
+.fl-close-btn { position: absolute; top: 4px; right: 4px; background: none; border: none; color: #666; font-size: 10px; cursor: pointer; padding: 2px 5px; }
+.fl-close-btn:hover { color: #CCC; }
+.fl-profile-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; margin-top: 4px; }
+.fl-profile-name { font-size: 12px; font-weight: 700; color: #DDD; margin: 0 0 2px; }
+
+.fl-stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+.fl-stat { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 3px; padding: 4px; text-align: center; }
+.fl-stat-val { display: block; font-weight: 700; color: #DDD; font-size: 12px; }
+.fl-stat-lbl { display: block; font-size: 7px; color: #666; text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* Rank colors */
+.rank-beginner { color: #C0C0C0; }
+.rank-challenger { color: #5BC0EB; }
+.rank-elite { color: #FFD700; }
+.rank-master { color: #C084FC; }
+.rank-unranked { color: #888; }

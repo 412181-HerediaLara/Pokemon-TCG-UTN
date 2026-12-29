@@ -1,0 +1,169 @@
+<div class="fl-root">
+  <div class="fl-header">
+    <h2 class="fl-title">{{ 'friendList.title' | translate }}</h2>
+    <button class="fl-add-btn" (click)="toggleAddFriend()" [title]="'friendList.addFriend' | translate">
+      {{ showAddFriend() ? '✕' : '➕' }}
+    </button>
+  </div>
+
+  @if (showAddFriend()) {
+    <div class="fl-add-form">
+      <input
+        class="fl-input"
+        [placeholder]="'friendList.usernamePlaceholder' | translate"
+        [value]="addUsername()"
+        (input)="updateAddUsername($any($event.target).value)"
+        (keydown.enter)="sendFriendRequest()"
+      />
+      <button class="fl-btn fl-btn-primary" (click)="sendFriendRequest()" [disabled]="addLoading()">
+        {{ addLoading() ? ('friendList.sending' | translate) : ('friendList.send' | translate) }}
+      </button>
+      @if (addError()) {
+        <p class="fl-msg fl-msg-error">{{ addError() | translate }}</p>
+      }
+      @if (addSuccess()) {
+        <p class="fl-msg fl-msg-success">{{ addSuccess() | translate }}</p>
+      }
+    </div>
+  }
+
+  <!-- Tabs -->
+  <div class="fl-tabs">
+    <button class="fl-tab" [class.active]="activeTab() === 'friends'" (click)="setTab('friends')">
+      {{ 'friendList.friends' | translate }} ({{ friends().length }})
+    </button>
+    <button class="fl-tab" [class.active]="activeTab() === 'requests'" (click)="setTab('requests')">
+      {{ 'friendList.requests' | translate }}
+      @if (requests().length > 0) {
+        <span class="fl-badge">{{ requests().length }}</span>
+      }
+    </button>
+  </div>
+
+  @if (loading()) {
+    <app-pokeball-loader mode="inline" />
+  } @else if (activeTab() === 'friends') {
+
+    <!-- Search bar -->
+    <div class="fl-search-wrap">
+      <input
+        class="fl-input fl-search"
+        [placeholder]="'friendList.search' | translate"
+        [value]="searchQuery()"
+        (input)="updateSearch($any($event.target).value)"
+      />
+    </div>
+
+    @if (filteredFriends.length === 0) {
+      <div class="fl-empty">
+        @if (friends().length === 0) {
+          <p>{{ 'friendList.noFriends' | translate }}</p>
+        } @else {
+          <p>{{ 'friendList.noResults' | translate }}</p>
+        }
+      </div>
+    } @else {
+      <div class="fl-list">
+        @for (friend of filteredFriends; track friend.friendshipId) {
+          <div class="fl-card">
+            <div class="fl-card-left">
+              <div class="fl-avatar-wrap">
+                @if (friend.avatarUrl) {
+                  <img class="fl-avatar" [src]="'assets/profile-pics/' + friend.avatarUrl" [alt]="friend.username">
+                } @else {
+                  <div class="fl-avatar-placeholder">{{ friend.username[0] }}</div>
+                }
+                <span class="fl-online-dot" [class.online]="friend.online"></span>
+              </div>
+              <div class="fl-card-info">
+                <span class="fl-card-name">{{ friend.username }}</span>
+                <span class="fl-card-rank" [class]="'rank-' + (friend.rank | lowercase)">
+                  {{ friend.rankIcon }} {{ friend.rank }}
+                </span>
+              </div>
+            </div>
+            <div class="fl-card-actions">
+              <button class="fl-icon-btn" (click)="viewProfile(friend.userId)" [title]="'friendList.viewProfile' | translate">👁</button>
+              <button class="fl-icon-btn" (click)="inviteToGame(friend)" [title]="'friendList.inviteGame' | translate">⚔️</button>
+              <button class="fl-icon-btn fl-icon-btn-danger" (click)="removeFriend(friend.friendshipId)" [title]="'friendList.removeFriend' | translate">🗑</button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+  } @else {
+    <!-- Requests tab -->
+    @if (requests().length === 0) {
+      <div class="fl-empty">
+        <p>{{ 'friendList.noRequests' | translate }}</p>
+      </div>
+    } @else {
+      <div class="fl-list">
+        @for (req of requests(); track req.requestId) {
+          <div class="fl-card">
+            <div class="fl-card-left">
+              <div class="fl-avatar-wrap">
+                @if (req.fromAvatarUrl) {
+                  <img class="fl-avatar" [src]="'assets/profile-pics/' + req.fromAvatarUrl" [alt]="req.fromUsername">
+                } @else {
+                  <div class="fl-avatar-placeholder">{{ req.fromUsername[0] }}</div>
+                }
+              </div>
+              <span class="fl-card-name">{{ req.fromUsername }}</span>
+            </div>
+            <div class="fl-card-actions">
+              <button class="fl-btn fl-btn-accept" (click)="acceptRequest(req.requestId)">✓</button>
+              <button class="fl-btn fl-btn-decline" (click)="declineRequest(req.requestId)">✕</button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  }
+
+  <!-- View Profile overlay -->
+  @if (profileLoading()) {
+    <div class="fl-overlay">
+      <app-pokeball-loader mode="inline" />
+    </div>
+  } @else if (viewingProfile(); as p) {
+    <div class="fl-overlay">
+      <div class="fl-profile-card">
+        <button class="fl-close-btn" (click)="closeProfile()">✕</button>
+        <div class="fl-profile-header">
+          <div class="fl-avatar-wrap">
+            @if (p.avatarUrl) {
+              <img class="fl-avatar fl-avatar-lg" [src]="'assets/profile-pics/' + p.avatarUrl" [alt]="p.username">
+            } @else {
+              <div class="fl-avatar-placeholder fl-avatar-lg">{{ p.username[0] }}</div>
+            }
+            <span class="fl-online-dot" [class.online]="p.online"></span>
+          </div>
+          <div>
+            <p class="fl-profile-name">{{ p.username }}</p>
+            <p class="fl-card-rank" [class]="'rank-' + (p.rank | lowercase)">{{ p.rankIcon }} {{ p.rank }}</p>
+          </div>
+        </div>
+        <div class="fl-stats-grid">
+          <div class="fl-stat">
+            <span class="fl-stat-val">{{ p.totalGames }}</span>
+            <span class="fl-stat-lbl">{{ 'profile.totalGames' | translate }}</span>
+          </div>
+          <div class="fl-stat">
+            <span class="fl-stat-val">{{ p.wins }}</span>
+            <span class="fl-stat-lbl">{{ 'profile.wins' | translate }}</span>
+          </div>
+          <div class="fl-stat">
+            <span class="fl-stat-val">{{ p.losses }}</span>
+            <span class="fl-stat-lbl">{{ 'profile.losses' | translate }}</span>
+          </div>
+          <div class="fl-stat">
+            <span class="fl-stat-val">{{ p.winRate }}%</span>
+            <span class="fl-stat-lbl">{{ 'profile.winRate' | translate }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>
